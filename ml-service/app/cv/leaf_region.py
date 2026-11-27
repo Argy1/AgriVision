@@ -14,9 +14,13 @@ menghilangkan) masalah itu:
 
 Keterbatasan yang diketahui: nekrosis yang terbuka ke tepi daun dan jauh dari piksel hijau
 bisa terpotong (luas terdampak terlalu kecil); jari/buah/daun lain yang terkurung hijau
-tetap bisa terhitung. Semua ambang bersifat heuristik dan belum divalidasi terhadap
+tetap bisa terhitung. Sejak 2026-11-28 analyzer lebih dulu mencoba memisahkan daun utama
+(main_leaf.py) dan memberikannya sebagai `region`, yang mengatasi nekrosis tepi; wilayah
+berbasis hijau di bawah hanya dipakai bila daun utama tidak bisa ditentukan. Semua ambang bersifat heuristik dan belum divalidasi terhadap
 anotasi pakar.
 """
+
+from typing import Optional
 
 import cv2
 import numpy as np
@@ -29,7 +33,7 @@ _CLOSE_RADIUS_FRACTION = 0.03  # radius penutupan celah, relatif terhadap sisi t
 _MIN_GREEN_FOR_STRICT_REGION = 0.15  # di bawah ini wilayah daun juga memakai piksel lesi
 
 
-def _fruit_like_mask(image_rgb_uint8: np.ndarray) -> np.ndarray:
+def fruit_like_mask(image_rgb_uint8: np.ndarray) -> np.ndarray:
     hsv = cv2.cvtColor(cv2.cvtColor(image_rgb_uint8, cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV)
     return cv2.inRange(hsv, _FRUIT_HSV_LOWER, _FRUIT_HSV_UPPER) > 0
 
@@ -55,16 +59,22 @@ def leaf_region(green_mask: np.ndarray) -> np.ndarray:
 
 
 def split_lesion_and_nonleaf(
-    image_rgb_uint8: np.ndarray, lesion_raw: np.ndarray, green_mask: np.ndarray
+    image_rgb_uint8: np.ndarray,
+    lesion_raw: np.ndarray,
+    green_mask: np.ndarray,
+    region: Optional[np.ndarray] = None,
 ) -> tuple:
     """Kembalikan (lesion_mask, nonleaf_mask, leaf_region_mask).
 
     nonleaf_mask = piksel berwarna lesi/buah yang diperkirakan BUKAN daun (tangan, ajir,
     buah jingga); harus dikeluarkan dari mask daun (penyebut) dan dari ExG/VARI.
+
+    region: wilayah daun yang sudah diketahui (mis. daun utama hasil main_leaf.py). Bila
+    diberikan, dipakai apa adanya alih-alih diturunkan dari piksel hijau.
     """
     height, width = lesion_raw.shape
 
-    fruit = _fruit_like_mask(image_rgb_uint8)
+    fruit = fruit_like_mask(image_rgb_uint8)
     lesion = lesion_raw & ~fruit
 
     # Buang garis tipis (tangkai, tepi daun, urat) dari mask lesi.
@@ -78,7 +88,9 @@ def split_lesion_and_nonleaf(
 
     # Daun yang sebagian besar nekrotik hampir tidak punya piksel hijau: wilayah daun tidak
     # bisa diturunkan dari hijau saja, jadi lesi ikut membentuk wilayah (perilaku lama).
-    if green_mask.mean() < _MIN_GREEN_FOR_STRICT_REGION:
+    if region is not None:
+        pass
+    elif green_mask.mean() < _MIN_GREEN_FOR_STRICT_REGION:
         region = leaf_region((green_mask | lesion_raw) & ~fruit)
     else:
         region = leaf_region(green_mask & ~fruit)
