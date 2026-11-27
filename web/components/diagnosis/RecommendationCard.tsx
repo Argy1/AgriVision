@@ -1,5 +1,12 @@
 import { CalendarIcon, DropletIcon, WarningTriangleIcon } from "@/components/icons";
 
+/** " — dosis sesuai label produk": huruf besar di awal nilai dosis diturunkan supaya menyatu
+ * dengan kalimat (singkatan seperti "FRAC" dibiarkan). */
+function dosagePhrase(dosage: string) {
+  const fixed = /^[A-Z][a-z]/.test(dosage) ? dosage[0].toLowerCase() + dosage.slice(1) : dosage;
+  return ` — dosis ${fixed}`;
+}
+
 export function RecommendationCard({
   recommendationText,
   applicationSchedule,
@@ -22,7 +29,7 @@ export function RecommendationCard({
           <DropletIcon size={16} className="mt-0.5 shrink-0 text-rust-text" />
           <span className="font-sans text-[13.5px] leading-relaxed text-recommendation-text">
             {recommendationText}
-            {dosage ? ` — dosis ${dosage}` : ""}
+            {dosage ? dosagePhrase(dosage) : ""}
           </span>
         </div>
         {applicationSchedule && (

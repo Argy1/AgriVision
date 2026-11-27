@@ -111,6 +111,7 @@ def diagnose(
         masks["nonleaf"],
         cv_result["scene_fraction"],
         classification["confidence"],
+        main_leaf_found=masks.get("main_leaf") is not None,
     )
     if quality.rejected:
         raise HTTPException(

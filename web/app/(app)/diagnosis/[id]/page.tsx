@@ -75,7 +75,7 @@ export default async function DiagnosisPage({ params }: { params: Promise<{ id: 
                   {daysSinceFirst} hari
                 </div>
                 <div className="font-sans text-[12.5px] text-sage">
-                  sejak gejala pertama terdeteksi
+                  sejak pertama terdeteksi di zona ini
                 </div>
               </div>
             )}
@@ -85,7 +85,7 @@ export default async function DiagnosisPage({ params }: { params: Promise<{ id: 
                   {Math.round(vegetationIndex.health_score)}
                   <span className="text-[14px] font-normal text-sage">/100</span>
                 </div>
-                <div className="font-sans text-[12.5px] text-sage">skor kesehatan (ExG/VARI)</div>
+                <div className="font-sans text-[12.5px] text-sage">skor kesehatan (VARI)</div>
               </div>
             )}
           </div>

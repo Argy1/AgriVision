@@ -71,6 +71,7 @@ def assess_photo(
     nonleaf_mask: np.ndarray,
     scene_fraction: float,
     confidence: float,
+    main_leaf_found: bool = False,
 ) -> PhotoQuality:
     # Wilayah daun yang ditutup (hijau + warna lesi) — lebih tahan terhadap jaringan nekrotik
     # yang gelap dan lolos dari ambang HSV, dibanding sekadar menghitung piksel hijau/lesi.
@@ -83,10 +84,18 @@ def assess_photo(
     if MIN_LEAF_PRESENCE <= leaf_presence < LOW_LEAF_COVERAGE:
         quality.issues.append("daun terlalu kecil atau jauh dalam foto")
     if scene_fraction >= BUSY_SCENE_FRACTION:
-        quality.issues.append(
-            "foto dipenuhi dedaunan/latar ramai, bukan close-up satu daun "
-            "(luas terdampak dan skor kesehatan kurang andal)"
-        )
+        if main_leaf_found:
+            # Daun utama berhasil dipisahkan (app/cv/main_leaf.py): luas terdampak & skor
+            # kesehatan sudah dihitung pada daun itu saja, jadi cukup ingatkan posisi daun.
+            quality.issues.append(
+                "foto memuat banyak dedaunan; luas terdampak dan skor kesehatan dihitung pada "
+                "daun di tengah foto, pastikan daun yang dimaksud berada di tengah"
+            )
+        else:
+            quality.issues.append(
+                "foto dipenuhi dedaunan/latar ramai, bukan close-up satu daun "
+                "(luas terdampak dan skor kesehatan kurang andal)"
+            )
     if nonleaf_fraction >= NONLEAF_WARN_FRACTION:
         quality.issues.append(
             f"±{nonleaf_fraction * 100:.0f}% foto berisi objek non-daun (tangan, ajir, atau buah)"

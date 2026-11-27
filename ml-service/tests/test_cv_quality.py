@@ -110,6 +110,15 @@ def test_foliage_filled_frame_gets_busy_scene_warning():
     assert quality.warning_text() is not None
 
 
+def test_busy_scene_wording_depends_on_main_leaf():
+    masks = np.zeros((10, 10), bool)
+    found = assess_photo(masks, masks, masks, 0.9, 0.9, main_leaf_found=True)
+    not_found = assess_photo(masks, masks, masks, 0.9, 0.9, main_leaf_found=False)
+    assert any("daun di tengah foto" in i for i in found.issues)
+    assert not any("kurang andal" in i for i in found.issues)
+    assert any("kurang andal" in i for i in not_found.issues)
+
+
 def test_low_confidence_is_flagged():
     _, quality = _quality(_closeup_leaf(), confidence=0.4)
     assert any("ragu" in issue for issue in quality.issues)
