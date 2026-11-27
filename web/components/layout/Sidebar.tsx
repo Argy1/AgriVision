@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 
 import {
   BarChartIcon,
@@ -31,6 +31,13 @@ const ROLE_LABEL: Record<Enums<"user_role">, string> = {
   admin_ppl: "Admin PPL",
   petani: "Petani",
 };
+
+/** Titik berdenyut di menu yang baru diklik selama halamannya dimuat. */
+function PendingDot() {
+  const { pending } = useLinkStatus();
+  if (!pending) return null;
+  return <span aria-hidden className="nav-pending ml-auto h-2 w-2 rounded-full bg-straw" />;
+}
 
 function initials(fullName: string) {
   return fullName
@@ -108,12 +115,21 @@ export function Sidebar({ fullName, role }: { fullName: string; role: Enums<"use
                   key={href}
                   href={href}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 rounded-sm px-3.5 py-3 font-sans text-[14.5px] font-medium transition-colors lg:py-2.5 ${
-                    active ? "bg-moss text-white" : "text-sidebar-muted hover:bg-white/5"
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative isolate flex items-center gap-3 rounded-sm px-3.5 py-3 font-sans text-[14.5px] font-medium transition-colors lg:py-2.5 ${
+                    active ? "text-white" : "text-sidebar-muted hover:bg-white/5 hover:text-parchment"
                   }`}
                 >
-                  <Icon size={18} />
-                  {label}
+                  {active && (
+                    // Pil latar menu aktif: satu nama view-transition, jadi saat pindah menu pil
+                    // ini meluncur dari menu lama ke menu baru.
+                    <ViewTransition name="sidebar-active-pill" share="nav-pill" default="none">
+                      <span aria-hidden className="absolute inset-0 -z-10 rounded-sm bg-moss" />
+                    </ViewTransition>
+                  )}
+                  <Icon size={18} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <span className="transition-transform duration-200 group-hover:translate-x-0.5">{label}</span>
+                  <PendingDot />
                 </Link>
               );
             })}

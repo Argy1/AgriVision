@@ -3,6 +3,7 @@ import { Fraunces, IBM_Plex_Sans } from "next/font/google";
 import Script from "next/script";
 
 import { SplashScreen } from "@/components/brand/SplashScreen";
+import { PressRipple } from "@/components/ui/PressRipple";
 
 import "./globals.css";
 
@@ -44,6 +45,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <SplashScreen />
+        <PressRipple />
         {children}
       </body>
     </html>
