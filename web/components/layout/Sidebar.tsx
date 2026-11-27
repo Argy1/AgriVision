@@ -2,7 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, ViewTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   BarChartIcon,
@@ -39,6 +39,56 @@ function PendingDot() {
   return <span aria-hidden className="nav-pending ml-auto h-2 w-2 rounded-full bg-straw" />;
 }
 
+/**
+ * Pil latar menu aktif yang meluncur ke menu baru. Satu elemen di BELAKANG tulisan menu
+ * (z-index di bawah), jadi tidak pernah menutupi teks; selama bergerak dibuat semi-transparan.
+ * Posisi diukur dari menu ber-aria-current dan diatur langsung lewat ref (tanpa setState).
+ */
+function useSlidingPill(pathname: string) {
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const pill = pillRef.current;
+    if (!nav || !pill) return;
+    let restore: number | undefined;
+
+    function place(animate: boolean) {
+      if (!nav || !pill) return;
+      const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!active) {
+        pill.style.opacity = "0";
+        return;
+      }
+      const moving = animate && pill.dataset.placed === "1";
+      pill.style.transition = moving
+        ? "transform 340ms cubic-bezier(0.3, 0.8, 0.3, 1), height 340ms ease, opacity 180ms ease"
+        : "none";
+      pill.style.transform = `translateY(${active.offsetTop}px)`;
+      pill.style.height = `${active.offsetHeight}px`;
+      pill.style.opacity = moving ? "0.45" : "1";
+      pill.dataset.placed = "1";
+      if (moving) {
+        window.clearTimeout(restore);
+        restore = window.setTimeout(() => {
+          pill.style.opacity = "1";
+        }, 300);
+      }
+    }
+
+    place(true);
+    const observer = new ResizeObserver(() => place(false));
+    observer.observe(nav);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(restore);
+    };
+  }, [pathname]);
+
+  return { navRef, pillRef };
+}
+
 function initials(fullName: string) {
   return fullName
     .split(" ")
@@ -56,6 +106,7 @@ function initials(fullName: string) {
 export function Sidebar({ fullName, role }: { fullName: string; role: Enums<"user_role"> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { navRef, pillRef } = useSlidingPill(pathname);
 
   return (
     <>
@@ -107,7 +158,13 @@ export function Sidebar({ fullName, role }: { fullName: string; role: Enums<"use
               <CloseIcon size={20} />
             </button>
           </div>
-          <nav className="flex flex-col gap-1 px-4 py-2">
+          <nav ref={navRef} className="relative isolate flex flex-col gap-1 px-4 py-2">
+            <span
+              ref={pillRef}
+              aria-hidden
+              className="nav-slide-pill pointer-events-none absolute left-4 right-4 top-0 -z-10 rounded-sm bg-moss"
+              style={{ opacity: 0 }}
+            />
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);
               return (
@@ -116,17 +173,10 @@ export function Sidebar({ fullName, role }: { fullName: string; role: Enums<"use
                   href={href}
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`group relative isolate flex items-center gap-3 rounded-sm px-3.5 py-3 font-sans text-[14.5px] font-medium transition-colors lg:py-2.5 ${
+                  className={`group relative flex items-center gap-3 rounded-sm px-3.5 py-3 font-sans text-[14.5px] font-medium transition-colors lg:py-2.5 ${
                     active ? "text-white" : "text-sidebar-muted hover:bg-white/5 hover:text-parchment"
                   }`}
                 >
-                  {active && (
-                    // Pil latar menu aktif: satu nama view-transition, jadi saat pindah menu pil
-                    // ini meluncur dari menu lama ke menu baru.
-                    <ViewTransition name="sidebar-active-pill" share="nav-pill" default="none">
-                      <span aria-hidden className="absolute inset-0 -z-10 rounded-sm bg-moss" />
-                    </ViewTransition>
-                  )}
                   <Icon size={18} className="transition-transform duration-200 group-hover:translate-x-0.5" />
                   <span className="transition-transform duration-200 group-hover:translate-x-0.5">{label}</span>
                   <PendingDot />
