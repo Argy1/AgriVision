@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/color_tokens.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../data/models/recommendation.dart';
 import '../../../shared/widgets/icons.dart';
 
@@ -26,9 +27,7 @@ class RecommendationCalloutCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _row(
-            recommendation.dosage != null
-                ? '${recommendation.recommendationText} — dosis ${recommendation.dosage}'
-                : recommendation.recommendationText,
+            Formatters.withDosage(recommendation.recommendationText, recommendation.dosage),
           ),
           if (recommendation.applicationSchedule != null) ...[
             const SizedBox(height: 6),
