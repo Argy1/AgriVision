@@ -86,6 +86,15 @@ def test_main_leaf_isolated_from_foliage_and_edge_necrosis_counted():
     assert result["masks"]["nonleaf"].mean() < 0.02
 
 
+def test_finger_enclosed_by_leaf_is_not_counted_as_lesion():
+    # Jari terjepit di antara anak daun (foto kebun 2026-11-28): dikelilingi daun, jadi lolos
+    # dari aturan "di luar wilayah daun"; harus dikenali dari warnanya (kulit lebih kemerahan).
+    img = _closeup_leaf(spots=False)
+    cv2.rectangle(img, (185, 150), (215, 250), (215, 165, 140), -1)
+    result, _ = _quality(img)
+    assert result["affected_area_pct"] < 1.0
+
+
 def test_hand_next_to_leaf_is_not_counted_as_lesion():
     img = _closeup_leaf(spots=False)
     # "tangan": blok kulit besar menempel tepi bawah, di luar daun

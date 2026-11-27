@@ -33,6 +33,24 @@ _CLOSE_RADIUS_FRACTION = 0.03  # radius penutupan celah, relatif terhadap sisi t
 _MIN_GREEN_FOR_STRICT_REGION = 0.15  # di bawah ini wilayah daun juga memakai piksel lesi
 
 
+# Kulit tangan: lebih kemerahan daripada bercak daun. Diukur 2026-11-28 pada 3 foto kebun
+# (daun dipegang tangan): kulit Cr median 163-167, hue 4-10 (merah); bercak (foto kebun user +
+# Tomato-Village early/late blight) Cr p95 <= 148, hue p5 >= 17. Ambang di antaranya.
+_SKIN_MIN_CR = 150
+_SKIN_MAX_HUE = 14  # hue OpenCV 0-179; merah juga melingkar di >= _SKIN_MIN_HUE_WRAP
+_SKIN_MIN_HUE_WRAP = 160
+_SKIN_MIN_V = 80
+
+
+def skin_like_mask(image_rgb_uint8: np.ndarray) -> np.ndarray:
+    """Piksel mirip kulit tangan (jari yang terjepit di antara anak daun bukan bercak)."""
+    cr = cv2.cvtColor(image_rgb_uint8, cv2.COLOR_RGB2YCrCb)[..., 1]
+    hsv = cv2.cvtColor(cv2.cvtColor(image_rgb_uint8, cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV)
+    hue, value = hsv[..., 0], hsv[..., 2]
+    reddish = (hue <= _SKIN_MAX_HUE) | (hue >= _SKIN_MIN_HUE_WRAP)
+    return (cr >= _SKIN_MIN_CR) & reddish & (value >= _SKIN_MIN_V)
+
+
 def fruit_like_mask(image_rgb_uint8: np.ndarray) -> np.ndarray:
     hsv = cv2.cvtColor(cv2.cvtColor(image_rgb_uint8, cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV)
     return cv2.inRange(hsv, _FRUIT_HSV_LOWER, _FRUIT_HSV_UPPER) > 0
@@ -75,7 +93,8 @@ def split_lesion_and_nonleaf(
     height, width = lesion_raw.shape
 
     fruit = fruit_like_mask(image_rgb_uint8)
-    lesion = lesion_raw & ~fruit
+    skin = skin_like_mask(image_rgb_uint8)
+    lesion = lesion_raw & ~fruit & ~skin
 
     # Buang garis tipis (tangkai, tepi daun, urat) dari mask lesi.
     kernel_size = max(2, int(round(0.004 * min(height, width))))
@@ -94,6 +113,6 @@ def split_lesion_and_nonleaf(
         region = leaf_region((green_mask | lesion_raw) & ~fruit)
     else:
         region = leaf_region(green_mask & ~fruit)
-    nonleaf = (lesion_raw & ~region) | (fruit & lesion_raw)
+    nonleaf = (lesion_raw & ~region) | ((fruit | skin) & lesion_raw)
     lesion &= region
     return lesion, nonleaf, region
