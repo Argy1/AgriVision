@@ -1,7 +1,7 @@
 import numpy as np
 
 from app.cv.affected_area import compute_affected_area_pct, detect_lesion_mask
-from app.cv.leaf_region import fruit_like_mask, leaf_region, split_lesion_and_nonleaf
+from app.cv.leaf_region import fruit_like_mask, leaf_region, skin_like_mask, split_lesion_and_nonleaf
 from app.cv.main_leaf import main_leaf_mask
 from app.cv.segmentation import segment_vegetation
 from app.cv.severity import map_severity
@@ -32,7 +32,8 @@ def analyze_image(image_rgb_uint8: np.ndarray) -> dict:
     # Daun utama (GrabCut, app/cv/main_leaf.py): bila berhasil, luas terdampak & skor kesehatan
     # dihitung pada daun yang difoto saja, bukan seluruh dedaunan di foto, dan bercak nekrotik
     # yang terbuka ke tepi daun tetap terhitung. Bila gagal -> perilaku lama di atas.
-    main_leaf = main_leaf_mask(image_rgb_uint8, (green_mask | lesion_raw) & ~fruit_like_mask(image_rgb_uint8))
+    not_leaf_colored = fruit_like_mask(image_rgb_uint8) | skin_like_mask(image_rgb_uint8)
+    main_leaf = main_leaf_mask(image_rgb_uint8, (green_mask | lesion_raw) & ~not_leaf_colored)
     if main_leaf is not None:
         lesion_mask, main_nonleaf, _region = split_lesion_and_nonleaf(
             image_rgb_uint8, lesion_raw, green_mask, region=main_leaf
