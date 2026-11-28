@@ -5,19 +5,21 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/color_tokens.dart';
+import '../../data/models/crop_box.dart';
 
-/// Foto yang siap diunggah: hasil potongan (PNG) atau foto utuh apa adanya.
-class CroppedPhoto {
-  const CroppedPhoto({required this.bytes, required this.contentType, required this.ext});
+/// Hasil langkah potong: foto ASLI (selalu yang diunggah) + bagian yang dipilih pengguna
+/// (`cropBox`, null = foto utuh). Pemotongan dilakukan ml-service, bukan di HP.
+class PhotoSelection {
+  const PhotoSelection({required this.bytes, required this.contentType, required this.ext, this.cropBox});
   final Uint8List bytes;
   final String contentType;
   final String ext;
+  final CropBox? cropBox;
 }
 
 /// Langkah potong foto sebelum diunggah -- cermin `web/components/upload/CropPanel.tsx`.
-/// Pengguna menggeser kotak persegi ke daun yang ingin didiagnosis (buah, tangan, mulsa di luar
-/// kotak tidak ikut dinilai model) atau memakai foto utuh. Kembali dengan `null` = batal.
-/// Hanya memakai Flutter bawaan (dart:ui), tanpa paket tambahan.
+/// Pengguna menggeser kotak persegi ke daun yang ingin didiagnosis atau memakai foto utuh.
+/// Kembali dengan `null` = batal. Hanya memakai Flutter bawaan (dart:ui), tanpa paket tambahan.
 class CropPhotoScreen extends StatefulWidget {
   const CropPhotoScreen({super.key, required this.bytes, required this.contentType, required this.ext});
 
@@ -32,12 +34,13 @@ class CropPhotoScreen extends StatefulWidget {
 class _CropPhotoScreenState extends State<CropPhotoScreen> {
   static const double _minFraction = 0.25;
   static const double _defaultFraction = 0.8;
-  static const double _maxOutputSide = 1280; // model hanya butuh 224 px; unggahan tetap ringan
+
+  /// Model menilai gambar 224x224: bagian foto yang lebih kecil diperbesar dan jadi buram.
+  static const int _minModelSide = 224;
 
   ui.Image? _image;
   Rect? _box; // dalam piksel ASLI foto (persegi)
   double _fraction = _defaultFraction;
-  bool _busy = false;
   String? _error;
 
   @override
@@ -95,52 +98,47 @@ class _CropPhotoScreenState extends State<CropPhotoScreen> {
 
   void _useFull() {
     Navigator.of(context).pop(
-      CroppedPhoto(bytes: widget.bytes, contentType: widget.contentType, ext: widget.ext),
+      PhotoSelection(bytes: widget.bytes, contentType: widget.contentType, ext: widget.ext),
     );
   }
 
-  Future<void> _confirm() async {
+  void _confirm() {
     final image = _image;
     final box = _box;
     if (image == null || box == null) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final outSide = math.min(box.width, _maxOutputSide).roundToDouble();
-      final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder);
-      canvas.drawImageRect(
-        image,
-        box,
-        Rect.fromLTWH(0, 0, outSide, outSide),
-        Paint()..filterQuality = FilterQuality.high,
-      );
-      final picture = recorder.endRecording();
-      final cropped = await picture.toImage(outSide.toInt(), outSide.toInt());
-      final data = await cropped.toByteData(format: ui.ImageByteFormat.png);
-      cropped.dispose();
-      picture.dispose();
-      if (data == null) throw StateError('encode gagal');
-      if (!mounted) return;
-      Navigator.of(context).pop(
-        CroppedPhoto(bytes: data.buffer.asUint8List(), contentType: 'image/png', ext: 'png'),
-      );
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = 'Gagal memotong foto. Coba lagi atau pakai foto utuh.';
-        });
-      }
+    Navigator.of(context).pop(
+      PhotoSelection(
+        bytes: widget.bytes,
+        contentType: widget.contentType,
+        ext: widget.ext,
+        cropBox: CropBox(
+          x: box.left / image.width,
+          y: box.top / image.height,
+          width: box.width / image.width,
+          height: box.height / image.height,
+        ),
+      ),
+    );
+  }
+
+  String? _sizeWarning(ui.Image image, Rect box) {
+    if (math.min(image.width, image.height) < _minModelSide) {
+      return 'Foto ini kecil (${image.width}×${image.height} piksel), jadi hasilnya bisa kurang akurat. '
+          'Sebaiknya pakai foto asli dari kamera HP, bukan gambar unduhan.';
     }
+    final side = box.width.round();
+    if (side < _minModelSide) {
+      return 'Bagian yang dipilih kecil (±$side×$side piksel), jadi hasilnya bisa kurang akurat. '
+          'Perbesar kotak atau pakai foto asli dari kamera.';
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     final image = _image;
     final box = _box;
+    final warning = image != null && box != null ? _sizeWarning(image, box) : null;
     return Scaffold(
       backgroundColor: AppColors.parchment,
       appBar: AppBar(
@@ -221,29 +219,44 @@ class _CropPhotoScreenState extends State<CropPhotoScreen> {
                       min: _minFraction,
                       max: 1,
                       activeColor: AppColors.moss,
-                      onChanged: image == null || _busy ? null : _resize,
+                      onChanged: image == null ? null : _resize,
                     ),
                   ),
                 ],
               ),
-              if (_error != null && image != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(_error!, style: const TextStyle(fontSize: 12.5, color: AppColors.rust)),
+              if (warning != null)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.paper,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.sage),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(warning, style: const TextStyle(fontSize: 12.5, color: AppColors.ink, height: 1.35)),
+                      ),
+                    ],
+                  ),
                 ),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: _busy ? null : _useFull,
+                      onPressed: _useFull,
                       child: const Text('Pakai foto utuh'),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: image == null || _busy ? null : _confirm,
-                      child: Text(_busy ? 'Memproses…' : 'Pakai bagian ini'),
+                      onPressed: image == null ? null : _confirm,
+                      child: const Text('Pakai bagian ini'),
                     ),
                   ),
                 ],

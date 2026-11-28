@@ -154,3 +154,18 @@ def test_no_leaf_reason_and_message():
     _, quality = _quality(np.full((300, 300, 3), 128, np.uint8), confidence=0.95)
     assert quality.reject_reason == "no_leaf"
     assert "tidak memuat daun" in quality.reject_detail()
+
+
+def test_small_crop_gets_warning():
+    masks = np.zeros((10, 10), bool)
+    q = assess_photo(masks, masks, masks, 0.5, 0.9, analyzed_size=(150, 180), cropped=True)
+    assert any("terlalu kecil setelah dipotong" in i and "180×150" in i for i in q.issues)
+    big = assess_photo(masks, masks, masks, 0.5, 0.9, analyzed_size=(600, 800), cropped=True)
+    assert not any("terlalu kecil" in i for i in big.issues)
+
+
+def test_gate_doubt_gets_warning_but_not_rejected():
+    masks = np.zeros((10, 10), bool)
+    q = assess_photo(masks, masks, masks, 0.5, 0.9, gate_doubt_p=0.31)
+    assert not q.rejected
+    assert any("kurang jelas dikenali sebagai daun tomat" in i and "31%" in i for i in q.issues)

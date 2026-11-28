@@ -20,9 +20,12 @@ Dipanggil setelah foto berhasil diunggah ke Supabase Storage dan record `uploads
 {
   "upload_id": "uuid-dari-tabel-uploads",
   "image_path": "user_id/zone_id/1695365520.jpg",
-  "crop_type": "tomat"
+  "crop_type": "tomat",
+  "crop_box": { "x": 0.12, "y": 0.20, "width": 0.55, "height": 0.55 }
 }
 ```
+
+`crop_box` **opsional** (sejak 2026-11-29, penyaring v9.2): web/app mengunggah **foto asli** ke Storage dan mengirim bagian yang dipilih pengguna di langkah potong, **ternormalisasi 0–1** terhadap foto asli setelah orientasi EXIF diterapkan (x, y = pojok kiri atas; width, height = ukuran; `x + width ≤ 1`, `y + height ≤ 1`; di luar itu → 422). Bila ada: penyaring menilai **rata-rata p_tomat foto utuh dan potongan**, model diagnosis merata-ratakan probabilitas foto utuh dan potongan, dan luas terdampak/skor kesehatan dihitung pada **potongan**. Tanpa `crop_box` (atau kotak = seluruh foto) = foto utuh, perilaku lama; klien lama yang mengunggah foto hasil potong tetap berjalan. Server menerapkan orientasi EXIF (`ImageOps.exif_transpose`) sebelum semua langkah.
 
 **Proses internal (urutan wajib):**
 1. Ambil foto dari Supabase Storage via `image_path` (signed URL internal, pakai service role key).
@@ -61,7 +64,7 @@ Dipanggil setelah foto berhasil diunggah ke Supabase Storage dan record `uploads
 ```
 
 **Error responses:**
-- `400` — `image_path` tidak ditemukan di Storage, `upload_id` tidak ditemukan, file bukan gambar valid, atau foto ditolak (tidak disimpan; web/app menampilkan `detail` apa adanya dan menawarkan pilih foto lain): **(a) bukan daun tomat** — penyaring daun tomat (model v9.1, `app/ml/gate.py`) memberi peluang daun tomat di bawah ambang (`models/gate_config.json`, 0,45; env `GATE_THRESHOLD`); `detail`: "Foto ini tidak dikenali sebagai daun tomat (kemiripan …%)…"; **(b) tidak memuat daun yang dapat dikenali** (wilayah daun < 3% foto); **(c) model belum cukup yakin menentukan penyakit** (keyakinan tertinggi < 30%, env `REJECT_CONFIDENCE`). Keyakinan 30–60% TIDAK ditolak: hasil disimpan dengan peringatan "model ragu" di `recommendation.warning_note`. Penyaring tidak sempurna (data uji v9.1: tomat 98,2% diterima, cabai 91,9% ditolak). Tidak ada perubahan field kontrak.
+- `400` — `image_path` tidak ditemukan di Storage, `upload_id` tidak ditemukan, file bukan gambar valid, atau foto ditolak (tidak disimpan; web/app menampilkan `detail` apa adanya dan menawarkan pilih foto lain): **(a) bukan daun tomat** — penyaring daun tomat (`app/ml/gate.py`, model & ambang di `models/gate_config.json`) memberi peluang daun tomat di bawah **ambang ragu** (`threshold_ragu`; env `GATE_THRESHOLD_RAGU`; konfigurasi tanpa `threshold_ragu` = ambang utama `threshold`, env `GATE_THRESHOLD`); `detail`: "Foto ini tidak dikenali sebagai daun tomat (kemiripan …%)…". Peluang di antara ambang ragu dan ambang utama **tidak ditolak**: hasil disimpan dengan peringatan "foto kurang jelas dikenali sebagai daun tomat" di `warning_note`; **(b) tidak memuat daun yang dapat dikenali** (wilayah daun < 3% foto); **(c) model belum cukup yakin menentukan penyakit** (keyakinan tertinggi < 30%, env `REJECT_CONFIDENCE`). Keyakinan 30–60% TIDAK ditolak: hasil disimpan dengan peringatan "model ragu" di `recommendation.warning_note`. Penyaring tidak sempurna (data uji v9.1: tomat 98,2% diterima, cabai 91,9% ditolak). Tidak ada perubahan field kontrak.
 - `422` — body tidak valid, termasuk `crop_type` selain `tomat` (divalidasi sebagai `Literal["tomat"]`).
 - `401` — token tidak valid/kedaluwarsa.
 - `403` — user bukan pemilik zona terkait dan bukan `admin_ppl`.
@@ -86,4 +89,4 @@ Health check untuk Railway (dipanggil otomatis oleh platform, bukan oleh fronten
 - Response harus selalu berisi ketiga bagian (`diagnosis`, `vegetation_index`, `recommendation`) dalam satu request — sesuai keputusan "satu kali unggah foto = diagnosis + monitoring + rekomendasi sekaligus", bukan tiga endpoint terpisah.
 - `disease_label` yang dikembalikan model **harus** match persis dengan key di tabel `disease_reference` — jaga konsistensi penamaan antara training label, kode inference, dan seed data SQL.
 
-**Catatan kualitas foto (sejak 2026-11-12):** bila foto kurang layak untuk diagnosis, ml-service menambahkan kalimat "Perhatian kualitas foto: …" ke **`recommendation.warning_note`** (digabung dengan `warning_note` dari `disease_reference`, dipisah ` | `) dan ikut tersimpan di tabel `recommendations`. Tidak ada field baru; web dan app menampilkannya lewat kartu rekomendasi yang sudah ada. Penyebabnya: foto dipenuhi dedaunan/latar ramai (bukan close-up satu daun), ≥ 8% foto berupa objek non-daun (tangan, ajir, buah), daun terlalu kecil, atau keyakinan model < 60%.
+**Catatan kualitas foto (sejak 2026-11-12):** bila foto kurang layak untuk diagnosis, ml-service menambahkan kalimat "Perhatian kualitas foto: …" ke **`recommendation.warning_note`** (digabung dengan `warning_note` dari `disease_reference`, dipisah ` | `) dan ikut tersimpan di tabel `recommendations`. Tidak ada field baru; web dan app menampilkannya lewat kartu rekomendasi yang sudah ada. Penyebabnya: foto dipenuhi dedaunan/latar ramai (bukan close-up satu daun), ≥ 8% foto berupa objek non-daun (tangan, ajir, buah), daun terlalu kecil, keyakinan model < 60%, foto/potongan yang dinilai lebih kecil dari 224 px ("foto terlalu kecil [setelah dipotong]…"), atau penyaring ragu (zona ragu, lihat error 400 (a)).

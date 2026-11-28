@@ -147,3 +147,66 @@ def test_classifier_output_is_10_class_distribution():
     probs = model_registry.predict("tomato", x)
     assert probs.shape == (10,)
     assert abs(float(probs.sum()) - 1.0) < 1e-3
+
+
+# ---------- v9.2: zona ragu, potongan pengguna, ensemble ----------
+
+
+def test_threshold_ragu_defaults_to_threshold_without_config(monkeypatch):
+    cfg = {k: v for k, v in gate_config().items() if k != "threshold_ragu"}
+    monkeypatch.setattr(gate_module, "gate_config", lambda: cfg)
+    monkeypatch.delenv("GATE_THRESHOLD_RAGU", raising=False)
+    assert gate_module.gate_threshold_ragu() == gate_threshold()
+
+
+def test_threshold_ragu_never_above_main_threshold(monkeypatch):
+    cfg = {**gate_config(), "threshold": 0.4, "threshold_ragu": 0.9}
+    monkeypatch.setattr(gate_module, "gate_config", lambda: cfg)
+    assert gate_module.gate_threshold_ragu() == 0.4
+    monkeypatch.setenv("GATE_THRESHOLD_RAGU", "0.1")
+    assert gate_module.gate_threshold_ragu() == 0.1
+
+
+@pytest.mark.parametrize(
+    "p, accepted, doubtful",
+    [(0.80, True, False), (0.50, True, False), (0.30, True, True), (0.20, True, True), (0.19, False, False)],
+)
+def test_three_level_decision(p, accepted, doubtful):
+    r = GateResult(p_tomat=p, threshold=0.5, threshold_ragu=0.2)
+    assert r.is_tomato is accepted
+    assert r.is_doubtful is doubtful
+
+
+def test_crop_score_is_mean_of_full_and_crop(monkeypatch):
+    monkeypatch.setattr(gate_module, "_p_tomat", _fake_p_by_brightness)
+    cfg = {**gate_config(), "threshold": 0.5, "threshold_ragu": 0.3}
+    monkeypatch.setattr(gate_module, "gate_config", lambda: cfg)
+    full = np.zeros((100, 100, 3), np.uint8)          # p = 0.0
+    crop = np.full((40, 40, 3), 255, np.uint8)        # p = 1.0
+    r = check_tomato(full, crop)
+    assert r.p_full == 0.0 and r.p_crop == 1.0 and r.p_tomat == 0.5
+    assert r.is_tomato and not r.is_doubtful
+    assert len(r.accepted_crops) == 2  # diagnosis merata-ratakan foto utuh + potongan
+
+
+def test_ensemble_averages_all_gate_models(monkeypatch):
+    cfg = {**gate_config(), "models": ["a.tflite", "b.tflite"]}
+    monkeypatch.setattr(gate_module, "gate_config", lambda: cfg)
+    seen = []
+
+    def fake_predict(key, x):
+        seen.append(key)
+        return np.array([[0.2 if key == "gate" else 0.6]], np.float32)
+
+    monkeypatch.setattr(gate_module.model_registry, "predict", fake_predict)
+    assert abs(gate_module._p_tomat(np.zeros((30, 30, 3), np.uint8)) - 0.4) < 1e-6
+    assert seen == ["gate", "gate_1"]
+
+
+def test_model_files_from_config(tmp_path):
+    from app.ml.model_loader import gate_model_files, gate_model_keys
+
+    assert gate_model_files(tmp_path) == ["tomato_gate.tflite"]  # tanpa config -> v9.1
+    (tmp_path / "gate_config.json").write_text(json.dumps({"models": ["x.tflite", "y.tflite"]}), encoding="utf-8")
+    assert gate_model_files(tmp_path) == ["x.tflite", "y.tflite"]
+    assert gate_model_keys(2) == ["gate", "gate_1"]

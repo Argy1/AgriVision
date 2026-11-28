@@ -22,6 +22,14 @@ export interface DiagnoseResponse {
   };
 }
 
+/** Kotak potong ternormalisasi 0-1 terhadap foto asli (setelah orientasi EXIF), lihat docs/04. */
+export interface CropBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export class MlServiceError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -38,6 +46,8 @@ export async function diagnose(params: {
   imagePath: string;
   cropType: Enums<"crop_type">;
   accessToken: string;
+  /** Bagian foto yang dipilih pengguna; null = foto utuh. */
+  cropBox?: CropBox | null;
 }): Promise<DiagnoseResponse> {
   let response: Response;
   try {
@@ -51,6 +61,7 @@ export async function diagnose(params: {
         upload_id: params.uploadId,
         image_path: params.imagePath,
         crop_type: params.cropType,
+        ...(params.cropBox ? { crop_box: params.cropBox } : {}),
       }),
     });
   } catch {

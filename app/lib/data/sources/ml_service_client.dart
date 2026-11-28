@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/env.dart';
 import '../../core/errors/app_exception.dart';
+import '../models/crop_box.dart';
 import '../models/diagnosis_result.dart';
 
 /// Klien HTTP untuk ml-service (FastAPI di Railway). Interceptor memasang
@@ -36,6 +37,7 @@ class MlServiceClient {
     required String uploadId,
     required String imagePath,
     required String cropType,
+    CropBox? cropBox,
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
@@ -44,6 +46,7 @@ class MlServiceClient {
           'upload_id': uploadId,
           'image_path': imagePath,
           'crop_type': cropType,
+          if (cropBox != null) 'crop_box': cropBox.toJson(),
         },
       );
       return DiagnosisResultData.fromJson(response.data!);

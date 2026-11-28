@@ -25,6 +25,10 @@ LOW_CONFIDENCE = 0.60  # keyakinan model di bawah ini dianggap ragu
 # Dapat diubah lewat env REJECT_CONFIDENCE (0 = tidak pernah menolak karena keyakinan).
 REJECT_CONFIDENCE = float(os.getenv("REJECT_CONFIDENCE", "0.30"))
 BUSY_SCENE_FRACTION = 0.70  # >= 70% foto terisi dedaunan/objek berwarna daun (bukan close-up satu daun)
+# Sisi terpendek bagian foto yang dinilai (potongan, atau foto utuh) di bawah ini: model melihat gambar
+# 224x224, jadi foto/potongan yang lebih kecil diperbesar dan buram (terbukti 2026-11-28: gambar stok
+# 360 px yang dipotong didiagnosis "Late Blight 34%", foto utuhnya "Sehat 74%").
+MIN_ANALYZED_SIDE = 224
 
 
 @dataclass
@@ -72,6 +76,9 @@ def assess_photo(
     scene_fraction: float,
     confidence: float,
     main_leaf_found: bool = False,
+    analyzed_size: Optional[tuple] = None,
+    cropped: bool = False,
+    gate_doubt_p: Optional[float] = None,
 ) -> PhotoQuality:
     # Wilayah daun yang ditutup (hijau + warna lesi) — lebih tahan terhadap jaringan nekrotik
     # yang gelap dan lolos dari ambang HSV, dibanding sekadar menghitung piksel hijau/lesi.
@@ -79,6 +86,19 @@ def assess_photo(
     quality = PhotoQuality(leaf_presence=leaf_presence, confidence=float(confidence))
 
     nonleaf_fraction = float(nonleaf_mask.mean())
+
+    if gate_doubt_p is not None:
+        # Zona ragu penyaring (app/ml/gate.py): tetap didiagnosis, tapi pengguna diberi tahu.
+        quality.issues.append(
+            f"foto kurang jelas dikenali sebagai daun tomat (kemiripan {gate_doubt_p * 100:.0f}%); "
+            "pastikan yang difoto daun tomat"
+        )
+    if analyzed_size is not None and min(analyzed_size[:2]) < MIN_ANALYZED_SIDE:
+        h, w = analyzed_size[:2]
+        quality.issues.append(
+            f"foto terlalu kecil{' setelah dipotong' if cropped else ''} (±{w}×{h} piksel); "
+            "gunakan foto asli dari kamera, bukan gambar kecil/hasil unduhan"
+        )
 
     # leaf_presence (hijau + lesi), bukan hijau saja: daun yang sangat nekrotik tetap "besar".
     if MIN_LEAF_PRESENCE <= leaf_presence < LOW_LEAF_COVERAGE:

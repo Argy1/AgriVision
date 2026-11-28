@@ -3,7 +3,9 @@
 import { useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 
+import { WarningTriangleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
+import type { CropBox } from "@/lib/ml-service/client";
 
 /** Kotak potong dalam piksel ASLI foto (bukan piksel layar). */
 interface Box {
@@ -14,7 +16,8 @@ interface Box {
 
 const MIN_FRACTION = 0.25; // kotak terkecil = 25% sisi terpendek foto
 const DEFAULT_FRACTION = 0.8;
-const JPEG_QUALITY = 0.92;
+/** Model menilai gambar 224x224: bagian foto yang lebih kecil diperbesar dan jadi buram. */
+const MIN_MODEL_SIDE = 224;
 
 function clampBox(box: Box, width: number, height: number): Box {
   const size = Math.min(box.size, width, height);
@@ -30,33 +33,25 @@ function centeredBox(width: number, height: number, fraction: number): Box {
   return { size, x: Math.round((width - size) / 2), y: Math.round((height - size) / 2) };
 }
 
-async function cropToFile(image: HTMLImageElement, box: Box, originalName: string): Promise<File> {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(box.size);
-  canvas.height = Math.round(box.size);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Peramban tidak mendukung pemotongan gambar.");
-  ctx.drawImage(image, box.x, box.y, box.size, box.size, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
-  if (!blob) throw new Error("Gagal memotong foto.");
-  const base = originalName.replace(/\.[^.]+$/, "") || "foto";
-  return new File([blob], `${base}-potong.jpg`, { type: "image/jpeg" });
+/** Kotak dalam piksel asli -> ternormalisasi 0-1 (dikirim ke ml-service sebagai crop_box). */
+function toCropBox(box: Box, width: number, height: number): CropBox {
+  return { x: box.x / width, y: box.y / height, width: box.size / width, height: box.size / height };
 }
 
 /**
  * Langkah potong foto sebelum diunggah: pengguna menggeser kotak persegi ke daun yang ingin
- * didiagnosis (buah, tangan, mulsa di luar kotak tidak ikut dinilai model), atau memakai foto utuh.
+ * didiagnosis, atau memakai foto utuh. Foto ASLI tetap yang diunggah; posisi kotak dikirim ke
+ * ml-service (crop_box) yang menilai rata-rata foto utuh + potongan (lebih stabil daripada potongan
+ * saja) dan menghitung luas bercak pada potongan.
  */
 export function CropPanel({
-  file,
   imageUrl,
   onConfirm,
   onUseFull,
   onCancel,
 }: {
-  file: File;
   imageUrl: string;
-  onConfirm: (cropped: File) => void;
+  onConfirm: (cropBox: CropBox) => void;
   onUseFull: () => void;
   onCancel: () => void;
 }) {
@@ -65,8 +60,6 @@ export function CropPanel({
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [fraction, setFraction] = useState(DEFAULT_FRACTION);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   function handleLoad() {
     const img = imgRef.current;
@@ -110,18 +103,13 @@ export function CropPanel({
     setBox(clampBox({ size, x: Math.round(cx - size / 2), y: Math.round(cy - size / 2) }, natural.width, natural.height));
   }
 
-  async function handleConfirm() {
-    const img = imgRef.current;
-    if (!img || !box) return;
-    setBusy(true);
-    setError(null);
-    try {
-      onConfirm(await cropToFile(img, box, file.name));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memotong foto.");
-      setBusy(false);
-    }
+  function handleConfirm() {
+    if (!box || !natural) return;
+    onConfirm(toCropBox(box, natural.width, natural.height));
   }
+
+  const smallPhoto = natural ? Math.min(natural.width, natural.height) < MIN_MODEL_SIDE : false;
+  const smallCrop = !smallPhoto && box ? Math.round(box.size) < MIN_MODEL_SIDE : false;
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border-2 border-dashed border-panel-body bg-dropzone-bg px-4 py-5 sm:px-6">
@@ -199,16 +187,23 @@ export function CropPanel({
         />
       </label>
 
-      {error && <p className="font-sans text-[13px] text-rust-text">{error}</p>}
+      {(smallPhoto || smallCrop) && natural && box && (
+        <p className="flex items-start gap-2 rounded-sm border border-border bg-paper px-3 py-2.5 font-sans text-[12.5px] leading-snug text-ink">
+          <WarningTriangleIcon size={16} className="mt-0.5 shrink-0 text-sage" />
+          {smallPhoto
+            ? `Foto ini kecil (${natural.width}×${natural.height} piksel), jadi hasilnya bisa kurang akurat. Sebaiknya pakai foto asli dari kamera HP, bukan gambar unduhan.`
+            : `Bagian yang dipilih kecil (±${Math.round(box.size)}×${Math.round(box.size)} piksel), jadi hasilnya bisa kurang akurat. Perbesar kotak atau pakai foto asli dari kamera.`}
+        </p>
+      )}
 
       <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
+        <Button type="button" variant="ghost" onClick={onCancel}>
           Batal
         </Button>
-        <Button type="button" variant="outline" onClick={onUseFull} disabled={busy}>
+        <Button type="button" variant="outline" onClick={onUseFull}>
           Pakai foto utuh
         </Button>
-        <Button type="button" onClick={handleConfirm} disabled={!box} loading={busy}>
+        <Button type="button" onClick={handleConfirm} disabled={!box}>
           Pakai bagian ini
         </Button>
       </div>

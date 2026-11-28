@@ -13,6 +13,7 @@ Ini adalah proyek **AgriVision**: tugas akhir mata kuliah Visual Komputer Cerdas
 | Web (Next.js 16) | ✅ Live | https://agrivision-blond-nine.vercel.app (Vercel, root `web/`) |
 | Mobile app (Flutter) | ✅ Terpasang di HP (APK release) | `app/` (belum di Play Store — tidak perlu untuk scope TA) |
 | Model ML (tomat saja) | ✅ **Diagnosis v8 + penyaring daun tomat v9.1** (2026-11-28, branch `fitur/model-v8-penyaring-v9`, menunggu merge): MobileNetV2 10 kelas (notebook v8, skenario gabungan) + MobileNetV2 biner tomat/bukan (notebook v9.1, ambang 0,45); v2/v1 di riwayat git. Lihat docs/08 Fase 11 | `ml-service/models/` |
+| Penyaring v9.2 + `crop_box` | ⏳ Notebook siap, **belum dijalankan** (v9.1 menolak 19% foto tomat lapangan sumber baru). Server/web/app sudah mengirim foto asli + `crop_box` (rata-rata utuh+potongan, zona ragu, EXIF). Lihat docs/08 Fase 12 | `ml-service/agrivision_gate_v9_2_penyaring_tomat.ipynb`, branch `fitur/penyaring-v92` |
 | Registrasi publik | ✅ Web + app | lihat bagian "Auth & Registrasi" |
 | Setup mandiri untuk anggota kelompok | ✅ Docker Compose (web + ml-service) diuji build+jalan, SQL instalasi baru diuji di Postgres Supabase, skrip uji model tanpa akun | `docker-compose.yml`, `docker/`, `docs/10-panduan-setup-mandiri.md`, `docs/11-dataset-dan-notebook.md`, `ml-service/scripts/predict_local.py` |
 | Evaluasi akurasi lapangan + laporan | ⏳ BELUM (butuh data & tulisan user) | `docs/06-roadmap.md` minggu 13–14 |

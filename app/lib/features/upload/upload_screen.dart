@@ -56,7 +56,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
 
     // Langkah potong: pengguna memilih bagian daun (atau foto utuh) sebelum diunggah.
     if (!mounted) return;
-    final photo = await Navigator.of(context).push<CroppedPhoto>(
+    final photo = await Navigator.of(context).push<PhotoSelection>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => CropPhotoScreen(bytes: bytes, contentType: contentType, ext: ext),
@@ -70,6 +70,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
           ext: photo.ext,
           zoneId: zone.id,
           cropType: zone.cropType.toJson(),
+          cropBox: photo.cropBox,
         );
   }
 

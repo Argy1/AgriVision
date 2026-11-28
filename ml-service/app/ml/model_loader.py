@@ -1,3 +1,4 @@
+import json
 import logging
 import threading
 from pathlib import Path
@@ -27,8 +28,22 @@ except ImportError:
 
 _MODEL_FILENAMES = {
     "tomato": "tomato_classifier.tflite",  # diagnosis 10 kelas (label_map.json)
-    "gate": "tomato_gate.tflite",  # penyaring daun tomat vs bukan (gate_config.json), lihat app/ml/gate.py
 }
+
+
+def gate_model_files(model_dir: Path) -> list[str]:
+    """Berkas model penyaring dari gate_config.json ("models"; v9.2 bisa 2 model = ensemble).
+    Konfigurasi lama (v9.1) tanpa "models" = satu berkas tomato_gate.tflite."""
+    try:
+        cfg = json.loads((model_dir / "gate_config.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        cfg = {}
+    return list(cfg.get("models") or ["tomato_gate.tflite"])
+
+
+def gate_model_keys(n: int) -> list[str]:
+    """Kunci registry penyaring: "gate", "gate_1", "gate_2", ..."""
+    return ["gate"] + [f"gate_{i}" for i in range(1, n)]
 
 
 class ModelRegistry:
@@ -40,10 +55,14 @@ class ModelRegistry:
     def __init__(self) -> None:
         self._interpreters: dict[str, Interpreter] = {}
         self._locks: dict[str, threading.Lock] = {}
+        self._expected = len(_MODEL_FILENAMES) + 1
 
     def load_all(self) -> None:
         model_dir = Path(settings.model_dir)
-        for crop_key, filename in _MODEL_FILENAMES.items():
+        gate_files = gate_model_files(model_dir)
+        self._expected = len(_MODEL_FILENAMES) + len(gate_files)
+        files = {**_MODEL_FILENAMES, **dict(zip(gate_model_keys(len(gate_files)), gate_files))}
+        for crop_key, filename in files.items():
             path = model_dir / filename
             interpreter = Interpreter(model_path=str(path))
             interpreter.allocate_tensors()
@@ -53,7 +72,7 @@ class ModelRegistry:
 
     @property
     def is_loaded(self) -> bool:
-        return len(self._interpreters) == len(_MODEL_FILENAMES)
+        return len(self._interpreters) >= self._expected
 
     def predict(self, crop_key: str, batched_input: np.ndarray) -> np.ndarray:
         interpreter = self._interpreters[crop_key]
