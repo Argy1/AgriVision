@@ -1,0 +1,24 @@
+Model,Bagian,Kelompok,Jenis,n foto,Ditolak — foto utuh (%),Ditolak — potongan saja (%),Ditolak — rata-rata utuh+potongan (%),Arti
+B,test,tomat,Tomat,3734,0.2,0.2,0.1,harus ≈ 0
+B,test,bukan,Anggur,106,90.6,78.3,81.1,makin tinggi makin baik
+B,test,bukan,Apel,135,84.4,70.6,70.6,makin tinggi makin baik
+B,test,bukan,Benda umum,193,96.4,94.5,94.8,makin tinggi makin baik
+B,test,bukan,Blueberry,103,91.3,83.2,83.5,makin tinggi makin baik
+B,test,bukan,Cabai,1353,66.4,59.9,58.2,makin tinggi makin baik
+B,test,bukan,Ceri,94,95.7,83.3,86.9,makin tinggi makin baik
+B,test,bukan,Jagung,153,96.1,88.2,89.3,makin tinggi makin baik
+B,test,bukan,Jeruk,81,100.0,88.9,89.7,makin tinggi makin baik
+B,test,bukan,Kedelai,99,89.9,83.5,83.2,makin tinggi makin baik
+B,test,bukan,Kentang,574,63.9,48.3,47.9,makin tinggi makin baik
+B,test,bukan,Labu,106,80.2,63.8,66.4,makin tinggi makin baik
+B,test,bukan,Paprika,271,89.7,83.0,83.9,makin tinggi makin baik
+B,test,bukan,Pepaya,191,80.1,70.2,69.8,makin tinggi makin baik
+B,test,bukan,Persik,108,93.5,88.6,88.6,makin tinggi makin baik
+B,test,bukan,Raspberry,101,97.0,93.1,94.1,makin tinggi makin baik
+B,test,bukan,Stroberi,100,96.0,78.7,81.7,makin tinggi makin baik
+B,test,bukan,Tekstur,108,72.2,69.4,68.5,makin tinggi makin baik
+B,test,bukan,Terong,482,75.1,61.0,62.9,makin tinggi makin baik
+B,uji_baru_sisa,tomat,Tomat,512,0.0,0.0,0.0,harus ≈ 0
+B,uji_baru_sisa,bukan,Cabai,584,79.3,70.7,69.6,makin tinggi makin baik
+A,uji_baru,tomat,Tomat,1024,5.7,4.7,2.5,harus ≈ 0
+A,uji_baru,bukan,Cabai,1168,14.1,18.8,10.4,makin tinggi makin baik

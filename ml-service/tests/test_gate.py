@@ -27,7 +27,7 @@ def _load_models():
 def test_both_models_load_and_versions_match_notebooks():
     assert model_registry.is_loaded
     assert get_model_version("tomat") == "v8"
-    assert gate_config()["model_version"] == "v9.2"
+    assert gate_config()["model_version"] == "v9.3"
 
 
 def test_gate_config_is_valid():

@@ -1,0 +1,253 @@
+{
+  "dipasang": "B",
+  "backbone": "efficientnetb0",
+  "threshold": 0.32,
+  "threshold_ragu": 0.01,
+  "ambang": {
+    "A": {
+      "T": 0.17,
+      "TR": 0.01,
+      "syarat_utama": true,
+      "syarat_ragu": true,
+      "sumber_aturan": [
+        "HF:tomato-map",
+        "Mendeley:3mbnb82mxd",
+        "Mendeley:93h9p62kg4",
+        "Mendeley:m4m6j2tjfj",
+        "PlantVillage",
+        "Roboflow:penyakit-daun-tomat-2m7bx",
+        "Roboflow:tomato-leaf-disease-rxcft",
+        "Roboflow:tomato_leaf-mqpqw",
+        "Tomato-Village"
+      ]
+    },
+    "B": {
+      "T": 0.32,
+      "TR": 0.01,
+      "syarat_utama": true,
+      "syarat_ragu": true,
+      "sumber_aturan": [
+        "HF:tomato-map",
+        "Mendeley:3mbnb82mxd",
+        "Mendeley:93h9p62kg4",
+        "Mendeley:m4m6j2tjfj",
+        "Mendeley:rnbsw72zb5",
+        "PlantVillage",
+        "Roboflow:penyakit-daun-tomat-2m7bx",
+        "Roboflow:tomato-leaf-disease-rxcft",
+        "Roboflow:tomato_leaf-mqpqw",
+        "Tomato-Village"
+      ]
+    },
+    "v92": {
+      "T": 0.35,
+      "TR": 0.01,
+      "syarat_utama": null,
+      "syarat_ragu": null,
+      "sumber_aturan": []
+    }
+  },
+  "validasi_b": {
+    "n": 4260,
+    "tomat_ditolak": 0.002073613271124935,
+    "tomat_diterima_bersih": 0.9870399170554691,
+    "bukan_ditolak": 0.7957957957957958,
+    "bukan_lolos_bersih": 0.032175032175032175,
+    "cabai_ditolak": 0.7162673392181589,
+    "auc": 0.9981076388541398
+  },
+  "uji": {
+    "n": 8092,
+    "tomat_ditolak": 0.0018746652383502945,
+    "tomat_diterima_bersih": 0.9879485806106052,
+    "bukan_ditolak": 0.7753556677374943,
+    "bukan_lolos_bersih": 0.03786140431390546,
+    "cabai_ditolak": 0.6644493717664449,
+    "auc": 0.9977099783614003
+  },
+  "uji_baru_sisa": {
+    "n": 1096,
+    "tomat_ditolak": 0.0,
+    "tomat_diterima_bersih": 0.984375,
+    "bukan_ditolak": 0.7928082191780822,
+    "bukan_lolos_bersih": 0.030821917808219176,
+    "cabai_ditolak": 0.7928082191780822,
+    "auc": 0.9974114404965754
+  },
+  "generalisasi_tahap_a": {
+    "n": 2192,
+    "tomat_ditolak": 0.056640625,
+    "tomat_diterima_bersih": 0.7294921875,
+    "bukan_ditolak": 0.14126712328767124,
+    "bukan_lolos_bersih": 0.5950342465753424,
+    "cabai_ditolak": 0.14126712328767124,
+    "auc": 0.5617684142230308
+  },
+  "v92_uji_baru": {
+    "n": 2192,
+    "tomat_ditolak": 0.0517578125,
+    "tomat_diterima_bersih": 0.646484375,
+    "bukan_ditolak": 0.2046232876712329,
+    "bukan_lolos_bersih": 0.4597602739726027,
+    "cabai_ditolak": 0.2046232876712329,
+    "auc": 0.6173120786065924
+  },
+  "v92": {
+    "ada": true,
+    "berkas": "gate_efficientnetb0_396426c15ef4.keras",
+    "data_sama": true,
+    "threshold": 0.35,
+    "threshold_ragu": 0.01
+  },
+  "perbandingan": {
+    "v92|uji_baru": {
+      "n": 2192,
+      "tomat_ditolak": 0.0517578125,
+      "tomat_diterima_bersih": 0.646484375,
+      "bukan_ditolak": 0.2046232876712329,
+      "bukan_lolos_bersih": 0.4597602739726027,
+      "cabai_ditolak": 0.2046232876712329,
+      "auc": 0.6173120786065924
+    },
+    "A|uji_baru": {
+      "n": 2192,
+      "tomat_ditolak": 0.056640625,
+      "tomat_diterima_bersih": 0.7294921875,
+      "bukan_ditolak": 0.14126712328767124,
+      "bukan_lolos_bersih": 0.5950342465753424,
+      "cabai_ditolak": 0.14126712328767124,
+      "auc": 0.5617684142230308
+    },
+    "v92|uji_baru_sisa": {
+      "n": 1096,
+      "tomat_ditolak": 0.052734375,
+      "tomat_diterima_bersih": 0.642578125,
+      "bukan_ditolak": 0.1969178082191781,
+      "bukan_lolos_bersih": 0.4743150684931507,
+      "cabai_ditolak": 0.1969178082191781,
+      "auc": 0.606712863869863
+    },
+    "A|uji_baru_sisa": {
+      "n": 1096,
+      "tomat_ditolak": 0.064453125,
+      "tomat_diterima_bersih": 0.732421875,
+      "bukan_ditolak": 0.14383561643835616,
+      "bukan_lolos_bersih": 0.5993150684931506,
+      "cabai_ditolak": 0.14383561643835616,
+      "auc": 0.5518347335188356
+    },
+    "B|uji_baru_sisa": {
+      "n": 1096,
+      "tomat_ditolak": 0.0,
+      "tomat_diterima_bersih": 0.984375,
+      "bukan_ditolak": 0.7928082191780822,
+      "bukan_lolos_bersih": 0.030821917808219176,
+      "cabai_ditolak": 0.7928082191780822,
+      "auc": 0.9974114404965754
+    },
+    "v92|test": {
+      "n": 8092,
+      "tomat_ditolak": 0.0008034279592929834,
+      "tomat_diterima_bersih": 0.9946438136047134,
+      "bukan_ditolak": 0.8246902248737953,
+      "bukan_lolos_bersih": 0.034189995410738874,
+      "cabai_ditolak": 0.7309682187730968,
+      "auc": 0.9987770061548211
+    },
+    "A|test": {
+      "n": 8092,
+      "tomat_ditolak": 0.001339046598821639,
+      "tomat_diterima_bersih": 0.9919657204070702,
+      "bukan_ditolak": 0.7808627810922442,
+      "bukan_lolos_bersih": 0.07251032583754016,
+      "cabai_ditolak": 0.6777531411677753,
+      "auc": 0.9976627829603955
+    },
+    "B|test": {
+      "n": 8092,
+      "tomat_ditolak": 0.0018746652383502945,
+      "tomat_diterima_bersih": 0.9879485806106052,
+      "bukan_ditolak": 0.7753556677374943,
+      "bukan_lolos_bersih": 0.03786140431390546,
+      "cabai_ditolak": 0.6644493717664449,
+      "auc": 0.9977099783614003
+    }
+  },
+  "train": {
+    "A": {
+      "epochs": [
+        5,
+        7
+      ],
+      "best_val_auc": 0.9976264834403992,
+      "minutes": 107.1
+    },
+    "B": {
+      "epochs": 4,
+      "best_val_auc": 0.9977563619613647,
+      "minutes": 36.7,
+      "mulai_dari": "bobot tahap A"
+    }
+  },
+  "fingerprint": "396426c15ef4fa84c127674d4193d338d11eb927",
+  "p_latar": 0.5,
+  "potongan_B_test_tomat_ditolak": {
+    "utuh": 0.2,
+    "potongan": 0.2,
+    "rata": 0.1
+  },
+  "potongan_B_test_bukan_ditolak": {
+    "utuh": 77.5,
+    "potongan": 68.1,
+    "rata": 68.1
+  },
+  "potongan_B_uji_baru_sisa_tomat_ditolak": {
+    "utuh": 0.0,
+    "potongan": 0.0,
+    "rata": 0.0
+  },
+  "potongan_B_uji_baru_sisa_bukan_ditolak": {
+    "utuh": 79.3,
+    "potongan": 70.7,
+    "rata": 69.6
+  },
+  "potongan_A_uji_baru_tomat_ditolak": {
+    "utuh": 5.7,
+    "potongan": 4.7,
+    "rata": 2.5
+  },
+  "potongan_A_uji_baru_bukan_ditolak": {
+    "utuh": 14.1,
+    "potongan": 18.8,
+    "rata": 10.4
+  },
+  "tflite_agreement": 0.9992381367000436,
+  "tflite_mb": 8.14,
+  "sumber": {
+    "PlantVillage": "Hughes & Salath\u00e9 (2015), huggingface.co/datasets/mohanty/PlantVillage, CC BY-SA 3.0",
+    "PlantDoc": "Singh dkk. (2020), huggingface.co/datasets/Project-AgML/plant_doc_classification, CC BY-SA 4.0",
+    "Tomato-Village": "Gehlot, Saxena & Gandhi (2023), github.com/mamta-joshi-gehlot/Tomato-Village (riset, wajib sitasi)",
+    "HF:tomato-map": "huggingface.co/datasets/Voxel51/tomato-map, CC BY 4.0",
+    "Roboflow:tomato-leaf-disease-rxcft": "universe.roboflow.com/universitas-atma-jaya/tomato-leaf-disease-rxcft (versi 6)",
+    "Roboflow:penyakit-daun-tomat-2m7bx": "universe.roboflow.com/tomato-disease-wf1fz/penyakit-daun-tomat-2m7bx (versi 2)",
+    "Roboflow:tomato-disease-nlts5": "universe.roboflow.com/arjuno-satmoko-mhs-unsoed-ac-id/tomato-disease-nlts5 (versi 1)",
+    "Roboflow:tomato_leaf-mqpqw": "universe.roboflow.com/ta-moni/tomato_leaf-mqpqw (versi 1)",
+    "Mendeley:bpfd9cns5g": "Tomato Leaf Dataset : A dataset for multiclass disease detection and classification, data.mendeley.com/datasets/bpfd9cns5g (versi 2), CC BY 4.0",
+    "Mendeley:93h9p62kg4": "Tomato leaf diseases, data.mendeley.com/datasets/93h9p62kg4 (versi 1), CC BY 4.0",
+    "Mendeley:3mbnb82mxd": "Tomato Leaf Disease Classification Dataset in Pakistan, data.mendeley.com/datasets/3mbnb82mxd (versi 2), CC BY 4.0",
+    "Mendeley:m4m6j2tjfj": "TriCrop-Field: Real-World Field Image Dataset of Fruit and Leaf Diseases in Tomato, Chilli, and Papaya., data.mendeley.com/datasets/m4m6j2tjfj (versi 5), CC BY 4.0",
+    "Roboflow:chili-leaves-disease-classification": "universe.roboflow.com/chili-leaves-disease-classification/chili-leaves-disease-classification (versi 2)",
+    "Roboflow:chili-plant-disease-v4": "universe.roboflow.com/tanaman-cabai/chili-plant-disease-v4 (versi 2)",
+    "Roboflow:chili-leaf-disease": "universe.roboflow.com/syiah-kuala-university-8vtha/chili-leaf-disease (versi 1)",
+    "Kaggle:dhenyd/chili-plant-disease": "kaggle.com/datasets/dhenyd/chili-plant-disease",
+    "HF:COLD_chili": "Aishwarya & Reddy (2024), huggingface.co/datasets/Project-AgML/COLD_chili_leaf_disease_classification, CC BY 4.0",
+    "HF:eggplant": "huggingface.co/datasets/Project-AgML/eggplant_disease_classification (Data in Brief), CC BY 4.0",
+    "Mendeley:tm3v4zmh7c": "Chilli Leaf Disease Image Dataset for Classification and Early Diagnosis in Agriculture, data.mendeley.com/datasets/tm3v4zmh7c (versi 1), CC BY 4.0",
+    "Mendeley:ptz377bwb8": "Potato Leaf Disease Dataset in Uncontrolled Environment, data.mendeley.com/datasets/ptz377bwb8 (versi 1), CC BY 4.0",
+    "Mendeley:6yg6vktrc2": "SLIF-Brinjal: An In-Field Leaf Dataset for Disease Recognition in Precision Agriculture, data.mendeley.com/datasets/6yg6vktrc2 (versi 2), CC BY 4.0",
+    "HF:imagenette2-320": "huggingface.co/datasets/johnowhitaker/imagenette2-320",
+    "HF:dtd": "huggingface.co/datasets/tanganke/dtd",
+    "Mendeley:rnbsw72zb5": "Tomato Leaf Image Dataset for Disease Analysis in Real-World Environment, data.mendeley.com/datasets/rnbsw72zb5 (versi 1), CC BY 4.0",
+    "Mendeley:wzc6r6w5w5": "Chili Leaf Disease Dataset: Annotated Smartphone Images of Anthracnose, Cercospora Leaf Spot, Leaf Curl Disease, and Healthy Leaves in Bangladesh, data.mendeley.com/datasets/wzc6r6w5w5 (versi 3), CC BY 4.0"
+  }
+}
