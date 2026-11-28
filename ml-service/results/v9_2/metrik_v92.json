@@ -1,0 +1,99 @@
+{
+  "kandidat": "efficientnetb0",
+  "threshold": 0.35,
+  "threshold_ragu": 0.01,
+  "validasi": {
+    "n": 4041,
+    "tomat_ditolak": 0.0021893814997263274,
+    "tomat_diterima_bersih": 0.9901477832512315,
+    "bukan_ditolak": 0.8373983739837398,
+    "cabai_ditolak": 0.7559171597633136,
+    "auc": 0.9986706973437185
+  },
+  "uji": {
+    "n": 8092,
+    "tomat_ditolak": 0.0008034279592929834,
+    "tomat_diterima_bersih": 0.9946438136047134,
+    "bukan_ditolak": 0.8246902248737953,
+    "cabai_ditolak": 0.7309682187730968,
+    "auc": 0.9987770061548211
+  },
+  "uji_baru": {
+    "n": 2192,
+    "tomat_ditolak": 0.0517578125,
+    "tomat_diterima_bersih": 0.646484375,
+    "bukan_ditolak": 0.2046232876712329,
+    "cabai_ditolak": 0.2046232876712329,
+    "auc": 0.6173120786065925
+  },
+  "train": {
+    "mobilenetv2": {
+      "epochs": [
+        5,
+        10
+      ],
+      "best_val_auc": 0.9966316223144531,
+      "minutes": 43.8
+    },
+    "efficientnetb0": {
+      "epochs": [
+        5,
+        10
+      ],
+      "best_val_auc": 0.9980721473693848,
+      "minutes": 44.8
+    }
+  },
+  "fingerprint": "396426c15ef4fa84c127674d4193d338d11eb927",
+  "potongan_test_tomat_ditolak": {
+    "utuh": 0.1,
+    "potongan": 0.1,
+    "rata": 0.1
+  },
+  "potongan_test_bukan_ditolak": {
+    "utuh": 82.5,
+    "potongan": 76.0,
+    "rata": 75.0
+  },
+  "potongan_uji_baru_tomat_ditolak": {
+    "utuh": 5.2,
+    "potongan": 3.2,
+    "rata": 2.0
+  },
+  "potongan_uji_baru_bukan_ditolak": {
+    "utuh": 20.5,
+    "potongan": 26.3,
+    "rata": 15.5
+  },
+  "tflite_agreement": 0.998930377285103,
+  "tflite_mb": {
+    "tomato_gate.tflite": 8.14
+  },
+  "sumber": {
+    "PlantVillage": "Hughes & Salath\u00e9 (2015), huggingface.co/datasets/mohanty/PlantVillage, CC BY-SA 3.0",
+    "PlantDoc": "Singh dkk. (2020), huggingface.co/datasets/Project-AgML/plant_doc_classification, CC BY-SA 4.0",
+    "Tomato-Village": "Gehlot, Saxena & Gandhi (2023), github.com/mamta-joshi-gehlot/Tomato-Village (riset, wajib sitasi)",
+    "HF:tomato-map": "huggingface.co/datasets/Voxel51/tomato-map, CC BY 4.0",
+    "Roboflow:tomato-leaf-disease-rxcft": "universe.roboflow.com/universitas-atma-jaya/tomato-leaf-disease-rxcft (versi 6)",
+    "Roboflow:penyakit-daun-tomat-2m7bx": "universe.roboflow.com/tomato-disease-wf1fz/penyakit-daun-tomat-2m7bx (versi 2)",
+    "Roboflow:tomato-disease-nlts5": "universe.roboflow.com/arjuno-satmoko-mhs-unsoed-ac-id/tomato-disease-nlts5 (versi 1)",
+    "Roboflow:tomato_leaf-mqpqw": "universe.roboflow.com/ta-moni/tomato_leaf-mqpqw (versi 1)",
+    "Mendeley:bpfd9cns5g": "Tomato Leaf Dataset : A dataset for multiclass disease detection and classification, data.mendeley.com/datasets/bpfd9cns5g (versi 2), CC BY 4.0",
+    "Mendeley:93h9p62kg4": "Tomato leaf diseases, data.mendeley.com/datasets/93h9p62kg4 (versi 1), CC BY 4.0",
+    "Mendeley:3mbnb82mxd": "Tomato Leaf Disease Classification Dataset in Pakistan, data.mendeley.com/datasets/3mbnb82mxd (versi 2), CC BY 4.0",
+    "Mendeley:m4m6j2tjfj": "TriCrop-Field: Real-World Field Image Dataset of Fruit and Leaf Diseases in Tomato, Chilli, and Papaya., data.mendeley.com/datasets/m4m6j2tjfj (versi 5), CC BY 4.0",
+    "Roboflow:chili-leaves-disease-classification": "universe.roboflow.com/chili-leaves-disease-classification/chili-leaves-disease-classification (versi 2)",
+    "Roboflow:chili-plant-disease-v4": "universe.roboflow.com/tanaman-cabai/chili-plant-disease-v4 (versi 2)",
+    "Roboflow:chili-leaf-disease": "universe.roboflow.com/syiah-kuala-university-8vtha/chili-leaf-disease (versi 1)",
+    "Kaggle:dhenyd/chili-plant-disease": "kaggle.com/datasets/dhenyd/chili-plant-disease",
+    "HF:COLD_chili": "Aishwarya & Reddy (2024), huggingface.co/datasets/Project-AgML/COLD_chili_leaf_disease_classification, CC BY 4.0",
+    "HF:eggplant": "huggingface.co/datasets/Project-AgML/eggplant_disease_classification (Data in Brief), CC BY 4.0",
+    "Mendeley:tm3v4zmh7c": "Chilli Leaf Disease Image Dataset for Classification and Early Diagnosis in Agriculture, data.mendeley.com/datasets/tm3v4zmh7c (versi 1), CC BY 4.0",
+    "Mendeley:ptz377bwb8": "Potato Leaf Disease Dataset in Uncontrolled Environment, data.mendeley.com/datasets/ptz377bwb8 (versi 1), CC BY 4.0",
+    "Mendeley:6yg6vktrc2": "SLIF-Brinjal: An In-Field Leaf Dataset for Disease Recognition in Precision Agriculture, data.mendeley.com/datasets/6yg6vktrc2 (versi 2), CC BY 4.0",
+    "HF:imagenette2-320": "huggingface.co/datasets/johnowhitaker/imagenette2-320",
+    "HF:dtd": "huggingface.co/datasets/tanganke/dtd",
+    "Mendeley:rnbsw72zb5": "Tomato Leaf Image Dataset for Disease Analysis in Real-World Environment, data.mendeley.com/datasets/rnbsw72zb5 (versi 1), CC BY 4.0",
+    "Mendeley:wzc6r6w5w5": "Chili Leaf Disease Dataset: Annotated Smartphone Images of Anthracnose, Cercospora Leaf Spot, Leaf Curl Disease, and Healthy Leaves in Bangladesh, data.mendeley.com/datasets/wzc6r6w5w5 (versi 3), CC BY 4.0"
+  }
+}

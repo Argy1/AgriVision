@@ -12,8 +12,9 @@ Ini adalah proyek **AgriVision**: tugas akhir mata kuliah Visual Komputer Cerdas
 | ML Service (FastAPI) | ✅ Live | https://agrivision-production.up.railway.app (Railway, root `ml-service/`) |
 | Web (Next.js 16) | ✅ Live | https://agrivision-blond-nine.vercel.app (Vercel, root `web/`) |
 | Mobile app (Flutter) | ✅ Terpasang di HP (APK release) | `app/` (belum di Play Store — tidak perlu untuk scope TA) |
-| Model ML (tomat saja) | ✅ **Diagnosis v8 + penyaring daun tomat v9.1** (2026-11-28, branch `fitur/model-v8-penyaring-v9`, menunggu merge): MobileNetV2 10 kelas (notebook v8, skenario gabungan) + MobileNetV2 biner tomat/bukan (notebook v9.1, ambang 0,45); v2/v1 di riwayat git. Lihat docs/08 Fase 11 | `ml-service/models/` |
-| Penyaring v9.2 + `crop_box` | ⏳ Notebook siap, **belum dijalankan** (v9.1 menolak 19% foto tomat lapangan sumber baru). Server/web/app sudah mengirim foto asli + `crop_box` (rata-rata utuh+potongan, zona ragu, EXIF). Lihat docs/08 Fase 12 | `ml-service/agrivision_gate_v9_2_penyaring_tomat.ipynb`, branch `fitur/penyaring-v92` |
+| Model ML (tomat saja) | ✅ **Diagnosis v8 + penyaring daun tomat v9.2** (branch `fitur/penyaring-v92`, belum di-push/merge): MobileNetV2 10 kelas (notebook v8, skenario gabungan) + EfficientNetB0 biner tomat/bukan (notebook v9.2, ambang 0,35, ambang ragu/tolak 0,01). Branch `fitur/model-v8-penyaring-v9` masih berisi penyaring v9.1 (MobileNetV2, ambang 0,45); v2/v1 di riwayat git. Lihat docs/08 Fase 11–12 | `ml-service/models/` |
+| Penyaring v9.2 + `crop_box` | ✅ v9.2 **terpasang di branch** (2026-11-28): daun tomat sumber baru jarang ditolak (5,2%; 2,0% bila dipotong), tapi **cabai dari sumber baru sebagian besar lolos** (ditolak 20,5%, AUC 0,62) karena model ikut mempelajari **latar foto**. Server/web/app mengirim foto asli + `crop_box` (rata-rata utuh+potongan, zona ragu, EXIF). Lihat docs/08 Fase 12 | `ml-service/results/v9_2/`, branch `fitur/penyaring-v92` |
+| Penyaring v9.3 (tukar latar) | ⏳ Notebook siap (dry-run lokal lolos), **belum dijalankan**: latar non-tanaman diganti acak saat latih; tahap A (data sama dengan v9.2 → ukuran jujur di sumber baru) + tahap B (A + 40% dua sumber baru, yang dipasang). Server tidak perlu diubah | `ml-service/agrivision_gate_v9_3_penyaring_tomat.ipynb` |
 | Registrasi publik | ✅ Web + app | lihat bagian "Auth & Registrasi" |
 | Setup mandiri untuk anggota kelompok | ✅ Docker Compose (web + ml-service) diuji build+jalan, SQL instalasi baru diuji di Postgres Supabase, skrip uji model tanpa akun | `docker-compose.yml`, `docker/`, `docs/10-panduan-setup-mandiri.md`, `docs/11-dataset-dan-notebook.md`, `ml-service/scripts/predict_local.py` |
 | Evaluasi akurasi lapangan + laporan | ⏳ BELUM (butuh data & tulisan user) | `docs/06-roadmap.md` minggu 13–14 |
@@ -123,7 +124,7 @@ Lihat `docs/09-operasional-dan-runbook.md` (perintah lengkap, env var, deploy, t
 
 ## Hal yang Masih Perlu Dikerjakan
 
-Daftar lengkap & terkini ada di `docs/08-status-dan-progres.md`. Ringkasnya: evaluasi akurasi lapangan vs lab, verifikasi isi `disease_reference` (hanya 2 dari 10 baris tomat `is_verified=true`), kalibrasi `health_score` (ExG min/max masih placeholder), uji app di berbagai HP, **penolakan foto bukan-tomat / ambang confidence (v2 belum punya; foto cabai tetap diberi label penyakit tomat), foto lapangan berlabel untuk menilai v1 vs v2** (lihat `docs/08` Fase 8), revisi naskah/pptx ke versi tomat saja, dan penulisan laporan.
+Daftar lengkap & terkini ada di `docs/08-status-dan-progres.md`. Ringkasnya: evaluasi akurasi lapangan vs lab, verifikasi isi `disease_reference` (hanya 2 dari 10 baris tomat `is_verified=true`), kalibrasi `health_score` (ExG min/max masih placeholder), uji app di berbagai HP, **penyaring daun tomat masih tertipu latar foto pada sumber baru (cabai di kertas putih lolos; jalankan notebook v9.3), foto lapangan berlabel** (lihat `docs/08` Fase 12), revisi naskah/pptx ke versi tomat saja, dan penulisan laporan.
 
 ## Kalau Ragu
 

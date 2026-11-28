@@ -27,7 +27,7 @@ def _load_models():
 def test_both_models_load_and_versions_match_notebooks():
     assert model_registry.is_loaded
     assert get_model_version("tomat") == "v8"
-    assert gate_config()["model_version"] == "v9.1"
+    assert gate_config()["model_version"] == "v9.2"
 
 
 def test_gate_config_is_valid():
@@ -62,9 +62,13 @@ def test_check_tomato_runs_real_model_on_any_size():
 def test_check_tomato_uses_threshold(monkeypatch):
     monkeypatch.setattr(gate_module.model_registry, "predict", lambda key, x: np.array([[0.3]], np.float32))
     img = np.zeros((50, 50, 3), np.uint8)
+    monkeypatch.delenv("GATE_THRESHOLD_RAGU", raising=False)
     monkeypatch.setenv("GATE_THRESHOLD", "0.2")
-    assert check_tomato(img).is_tomato
+    assert check_tomato(img).is_tomato and not check_tomato(img).is_doubtful
+    # v9.2: di bawah ambang utama tapi di atas ambang ragu -> diterima + ragu
     monkeypatch.setenv("GATE_THRESHOLD", "0.4")
+    assert check_tomato(img).is_tomato and check_tomato(img).is_doubtful
+    monkeypatch.setenv("GATE_THRESHOLD_RAGU", "0.35")
     assert not check_tomato(img).is_tomato
 
 
@@ -93,10 +97,11 @@ def _fake_p_by_brightness(image):
 
 
 def test_multicrop_accepts_when_one_crop_is_tomato(monkeypatch):
-    cfg = {**gate_config(), "threshold": 0.5, "threshold_multicrop": 0.5}
+    cfg = {**gate_config(), "threshold": 0.5, "threshold_multicrop": 0.5, "threshold_ragu": 0.5}
     monkeypatch.setattr(gate_module, "gate_config", lambda: cfg)
     monkeypatch.setattr(gate_module, "_p_tomat", _fake_p_by_brightness)
     monkeypatch.delenv("GATE_THRESHOLD", raising=False)
+    monkeypatch.delenv("GATE_THRESHOLD_RAGU", raising=False)
 
     monkeypatch.setenv("GATE_MULTICROP", "1")
     result = check_tomato(_corner_tomato_image())
@@ -117,13 +122,15 @@ def test_multicrop_off_when_config_has_no_multicrop_threshold(monkeypatch):
 
 
 def test_installed_config_uses_full_photo_by_default(monkeypatch):
+    # v9.2: tanpa multi-crop (potongan pilihan pengguna menggantikannya), dua ambang.
     monkeypatch.delenv("GATE_MULTICROP", raising=False)
     monkeypatch.delenv("GATE_THRESHOLD", raising=False)
+    monkeypatch.delenv("GATE_THRESHOLD_RAGU", raising=False)
     assert not gate_module.multicrop_enabled()
     assert gate_threshold() == gate_config()["threshold"]
-    monkeypatch.setenv("GATE_MULTICROP", "1")
-    assert gate_module.multicrop_enabled()
-    assert gate_threshold() == gate_config()["threshold_multicrop"]
+    assert gate_module.gate_threshold_ragu() == gate_config()["threshold_ragu"] <= gate_threshold()
+    monkeypatch.setenv("GATE_MULTICROP", "1")  # konfigurasi tanpa threshold_multicrop -> tetap mati
+    assert not gate_module.multicrop_enabled()
 
 
 def test_classify_averages_over_accepted_crops(monkeypatch):

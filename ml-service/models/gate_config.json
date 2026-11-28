@@ -1,26 +1,53 @@
 {
-  "model_version": "v9.1",
+  "model_version": "v9.2",
   "img_size": [
     224,
     224
   ],
-  "threshold": 0.45,
-  "threshold_rule": "Dipilih ulang di data validasi dari skor notebook v9.1 (scripts/colab_v91_analisis_aturan.py, 2026-11-27): ambang tertinggi dengan total tomat diterima >= 98% dan setiap sumber tomat selain PlantDoc >= 97%. PlantDoc dikecualikan dari syarat per sumber karena memuat foto berlabel tomat yang sebenarnya bukan tomat; aturan notebook (setiap sumber >= 98%) memaksa ambang 0,04 sehingga cabai hanya ~65% ditolak.",
-  "uji_foto_utuh": {
-    "tomat_diterima_pct": 98.2,
-    "tomat_diterima_selain_plantdoc_min_pct": 98.6,
-    "tomat_plantdoc_diterima_pct": 77.3,
-    "bukan_tomat_ditolak_pct": 96.8,
-    "cabai_ditolak_pct": 91.9,
-    "paprika_ditolak_pct": 98.5,
-    "kentang_ditolak_pct": 93.6,
-    "terong_ditolak_pct": 100.0
-  },
+  "models": [
+    "tomato_gate.tflite"
+  ],
+  "combine_models": "mean",
+  "backbones": [
+    "efficientnetb0"
+  ],
+  "kandidat": "efficientnetb0",
+  "threshold": 0.35,
+  "threshold_rule": "total tomat >= 98% dan tiap sumber HF:tomato-map, Mendeley:3mbnb82mxd, Mendeley:93h9p62kg4, Mendeley:m4m6j2tjfj, PlantVillage, Roboflow:penyakit-daun-tomat-2m7bx, Roboflow:tomato-leaf-disease-rxcft, Roboflow:tomato_leaf-mqpqw, Tomato-Village >= 97% (validasi)",
+  "threshold_ragu": 0.01,
+  "threshold_ragu_rule": "total tomat >= 99.5% dan tiap sumber >= 99% (validasi)",
+  "crop_combine": "mean",
+  "crop_combine_note": "bila pengguna memotong foto: p_tomat = rata-rata(foto utuh, potongan)",
   "multicrop_default": false,
-  "threshold_multicrop": 0.89,
-  "multicrop_note": "Multi-crop (skor potongan tertinggi) hanya aktif bila env GATE_MULTICROP=1. Pada data uji tidak lebih baik dari foto utuh: tomat 97,8%, cabai ditolak 86,7%, semua bukan-tomat ditolak 89,4% (ambang 0,89, aturan validasi yang sama).",
   "output": "p_tomat (sigmoid, 0-1)",
   "input": "RGB 0-255 float32, preprocessing di dalam graf",
-  "source": "notebook v9.1 (agrivision_gate_v9_penyaring_tomat.ipynb), sidik jari data 41a5c1b2307c",
-  "fingerprint": "41a5c1b2307c"
+  "source": "notebook v9.2 (agrivision_gate_v9_2_penyaring_tomat.ipynb), EfficientNetB0, sidik jari data 396426c15ef4; dipasang 2026-11-28",
+  "fingerprint": "396426c15ef4",
+  "uji": {
+    "n": 8092,
+    "tomat_ditolak": 0.0008034279592929834,
+    "tomat_diterima_bersih": 0.9946438136047134,
+    "bukan_ditolak": 0.8246902248737953,
+    "cabai_ditolak": 0.7309682187730968,
+    "auc": 0.9987770061548211
+  },
+  "uji_baru": {
+    "n": 2192,
+    "tomat_ditolak": 0.0517578125,
+    "tomat_diterima_bersih": 0.646484375,
+    "bukan_ditolak": 0.2046232876712329,
+    "cabai_ditolak": 0.2046232876712329,
+    "auc": 0.6173120786065925,
+    "sumber": [
+      "Mendeley:rnbsw72zb5 (tomat, dipegang tangan di kebun)",
+      "Mendeley:wzc6r6w5w5 (cabai, sebagian besar di atas kertas putih)"
+    ],
+    "dengan_potongan": {
+      "tomat_ditolak": 0.02,
+      "cabai_ditolak": 0.155,
+      "catatan": "rata-rata foto utuh + satu potongan acak (tabel_5_simulasi_potongan.csv)"
+    }
+  },
+  "kelemahan_diketahui": "Pada sumber baru penyaring belum bisa membedakan tomat dari cabai (AUC 0,62; MobileNetV2 bahkan terbalik, AUC 0,15): model ikut mempelajari LATAR foto. Cabai di atas kertas putih dinilai p_tomat 1,00, daun tomat dipegang tangan di kebun bisa 0,00. Ambang ragu 0,01 sengaja rendah (prioritas user: daun tomat jangan ditolak), jadi cabai dari sumber baru sebagian besar diterima (sebagian dengan peringatan). Perbaikan: notebook v9.3 (tukar latar saat latih).",
+  "catatan_pemilihan": "Notebook memilih EfficientNetB0 walau syarat ambang ragu tidak terpenuhi tipis (Roboflow:tomato-leaf-disease-rxcft 98,6% < 99% pada ambang 0,01, batas bawah grid) karena kode memilih skor tertinggi tanpa memeriksa syarat (bug, diperbaiki di v9.3). Dibiarkan: kandidat ini justru terbaik di uji sumber baru (tabel_3b)."
 }

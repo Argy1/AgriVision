@@ -25,7 +25,7 @@ Dipanggil setelah foto berhasil diunggah ke Supabase Storage dan record `uploads
 }
 ```
 
-`crop_box` **opsional** (sejak 2026-11-29, penyaring v9.2): web/app mengunggah **foto asli** ke Storage dan mengirim bagian yang dipilih pengguna di langkah potong, **ternormalisasi 0–1** terhadap foto asli setelah orientasi EXIF diterapkan (x, y = pojok kiri atas; width, height = ukuran; `x + width ≤ 1`, `y + height ≤ 1`; di luar itu → 422). Bila ada: penyaring menilai **rata-rata p_tomat foto utuh dan potongan**, model diagnosis merata-ratakan probabilitas foto utuh dan potongan, dan luas terdampak/skor kesehatan dihitung pada **potongan**. Tanpa `crop_box` (atau kotak = seluruh foto) = foto utuh, perilaku lama; klien lama yang mengunggah foto hasil potong tetap berjalan. Server menerapkan orientasi EXIF (`ImageOps.exif_transpose`) sebelum semua langkah.
+`crop_box` **opsional** (sejak 2026-11-28, penyaring v9.2): web/app mengunggah **foto asli** ke Storage dan mengirim bagian yang dipilih pengguna di langkah potong, **ternormalisasi 0–1** terhadap foto asli setelah orientasi EXIF diterapkan (x, y = pojok kiri atas; width, height = ukuran; `x + width ≤ 1`, `y + height ≤ 1`; di luar itu → 422). Bila ada: penyaring menilai **rata-rata p_tomat foto utuh dan potongan**, model diagnosis merata-ratakan probabilitas foto utuh dan potongan, dan luas terdampak/skor kesehatan dihitung pada **potongan**. Tanpa `crop_box` (atau kotak = seluruh foto) = foto utuh, perilaku lama; klien lama yang mengunggah foto hasil potong tetap berjalan. Server menerapkan orientasi EXIF (`ImageOps.exif_transpose`) sebelum semua langkah.
 
 **Proses internal (urutan wajib):**
 1. Ambil foto dari Supabase Storage via `image_path` (signed URL internal, pakai service role key).

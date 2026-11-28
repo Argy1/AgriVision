@@ -1,0 +1,4 @@
+Kandidat,Ambang,Ambang ragu,Tomat diterima bersih (val),Tomat ditolak (val),Bukan ditolak (val),Cabai ditolak (val),Syarat terpenuhi
+mobilenetv2,0.03,0.01,99.6%,0.16%,66.2%,57.2%,ya
+efficientnetb0,0.35,0.01,99.0%,0.22%,83.7%,75.6%,TIDAK (cadangan)
+ensemble,0.2,0.01,99.2%,0.00%,73.1%,65.5%,ya
