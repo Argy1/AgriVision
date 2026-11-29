@@ -115,7 +115,7 @@ class DiagnosisResultScreen extends ConsumerWidget {
                               value: detail.daysSinceFirstOccurrence == null
                                   ? '—'
                                   : '${detail.daysSinceFirstOccurrence} hari',
-                              label: 'sejak gejala pertama',
+                              label: 'sejak pertama terdeteksi di zona ini',
                             ),
                           ),
                         ],
@@ -124,7 +124,7 @@ class DiagnosisResultScreen extends ConsumerWidget {
                         const SizedBox(height: 10),
                         StatTile(
                           value: Formatters.healthScore(detail.vegetationIndex!.healthScore),
-                          label: 'skor kesehatan (ExG/VARI)',
+                          label: 'skor kesehatan (VARI)',
                           icon: AppIcons.leaf,
                         ),
                       ],

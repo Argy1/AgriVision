@@ -49,6 +49,16 @@ abstract final class Formatters {
 
   static String percent(double value) => '${value.toStringAsFixed(0)}%';
 
+  /// Teks rekomendasi + " — dosis sesuai label produk". Huruf besar di awal nilai dosis
+  /// diturunkan supaya menyatu dengan kalimat (singkatan seperti "FRAC" dibiarkan).
+  static String withDosage(String text, String? dosage) {
+    if (dosage == null) return text;
+    final fixed = RegExp(r'^[A-Z][a-z]').hasMatch(dosage)
+        ? dosage[0].toLowerCase() + dosage.substring(1)
+        : dosage;
+    return '$text — dosis $fixed';
+  }
+
   static String healthScore(double? value) =>
       value == null ? '—' : '${value.toStringAsFixed(0)}/100';
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 import '../core/errors/app_exception.dart';
+import '../data/models/crop_box.dart';
 import 'connectivity_provider.dart';
 import 'repository_providers.dart';
 
@@ -65,6 +66,7 @@ class UploadFlowController extends Notifier<UploadFlowState> {
   String? _ext;
   String? _zoneId;
   String? _cropType;
+  CropBox? _cropBox; // bagian pilihan pengguna; foto ASLI yang diunggah (null = foto utuh)
   String? _imagePath;
   String? _uploadId;
 
@@ -81,8 +83,10 @@ class UploadFlowController extends Notifier<UploadFlowState> {
     required String ext,
     required String zoneId,
     required String cropType,
+    CropBox? cropBox,
   }) async {
     _bytes = bytes;
+    _cropBox = cropBox;
     _contentType = contentType;
     _ext = ext;
     _zoneId = zoneId;
@@ -175,6 +179,7 @@ class UploadFlowController extends Notifier<UploadFlowState> {
           uploadId: _uploadId!,
           imagePath: _imagePath!,
           cropType: _cropType!,
+          cropBox: _cropBox,
         );
         diagnosisId = result.diagnosisId;
       }

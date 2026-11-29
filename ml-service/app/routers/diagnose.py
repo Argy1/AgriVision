@@ -6,7 +6,8 @@ from app import supabase_client as db
 from app.auth import get_current_user_id
 from app.cv.analyzer import analyze_image
 from app.cv.photo_quality import assess_photo
-from app.imaging import decode_image
+from app.imaging import crop_region, decode_image
+from app.ml.gate import check_tomato
 from app.ml.inference import classify
 from app.ml.labels import get_crop_key
 from app.schemas import (
@@ -70,18 +71,37 @@ def diagnose(
             status_code=status.HTTP_400_BAD_REQUEST, detail="File di image_path bukan gambar valid"
         )
 
-    # --- 2-3. Preprocess + jalankan model CNN -> disease_label, confidence ---
+    # Potongan pilihan pengguna (opsional, sejak penyaring v9.2): image_path = foto ASLI.
+    crop_rgb = crop_region(image_rgb, payload.crop_box) if payload.crop_box else None
+
+    # --- 1b. Penyaring daun tomat. Di bawah ambang ragu -> tolak (400), tidak disimpan; zona ragu ->
+    # tetap didiagnosis dengan peringatan. Dengan potongan: rata-rata foto utuh + potongan. ---
     try:
-        classification = classify(payload.crop_type, image_rgb)
+        gate = check_tomato(image_rgb, crop_rgb)
+    except Exception:
+        logger.exception("Model penyaring daun tomat gagal")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Gagal menjalankan model inference"
+        )
+    if not gate.is_tomato:
+        logger.info("Foto ditolak penyaring: p_tomat=%.3f < %.2f (%s)", gate.p_tomat, gate.reject_below, payload.image_path)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=gate.reject_detail())
+
+    # --- 2-3. Preprocess + jalankan model CNN -> disease_label, confidence (dengan potongan:
+    # probabilitas foto utuh dan potongan dirata-rata; gate.accepted_crops = (utuh, potongan)) ---
+    try:
+        classification = classify(payload.crop_type, image_rgb, crops=gate.accepted_crops)
     except Exception:
         logger.exception("Inference model gagal untuk crop_type=%s", payload.crop_type)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Gagal menjalankan model inference"
         )
 
-    # --- 4-6. affected_area_pct, severity, ExG/VARI (classical CV) ---
+    # --- 4-6. affected_area_pct, severity, ExG/VARI (classical CV) -- pada daun yang dipilih
+    # pengguna (potongan) bila ada, supaya buah/tangan/daun lain di luar kotak tidak ikut dihitung. ---
+    analysis_rgb = crop_rgb if crop_rgb is not None else image_rgb
     try:
-        cv_result = analyze_image(image_rgb)
+        cv_result = analyze_image(analysis_rgb)
     except Exception:
         logger.exception("Analisis classical CV gagal")
         raise HTTPException(
@@ -89,7 +109,8 @@ def diagnose(
             detail="Gagal menghitung vegetation index / affected area",
         )
 
-    # --- 6b. Kelayakan foto (heuristik). Tanpa daun, atau keyakinan model < REJECT_CONFIDENCE -> tolak (400). ---
+    # --- 6b. Kelayakan foto (heuristik). Tanpa daun, atau keyakinan penyakit < REJECT_CONFIDENCE (30%) -> tolak (400).
+    # Keyakinan 30-60% tetap didiagnosis dengan peringatan "model ragu" di warning_note. ---
     masks = cv_result["masks"]
     quality = assess_photo(
         masks["green"],
@@ -97,6 +118,10 @@ def diagnose(
         masks["nonleaf"],
         cv_result["scene_fraction"],
         classification["confidence"],
+        main_leaf_found=masks.get("main_leaf") is not None,
+        analyzed_size=analysis_rgb.shape[:2],
+        cropped=crop_rgb is not None,
+        gate_doubt_p=gate.p_tomat if gate.is_doubtful else None,
     )
     if quality.rejected:
         raise HTTPException(

@@ -1,0 +1,54 @@
+Bagian,Sumber,Kondisi/kelas,n,Ditolak (%),Ragu (%)
+test,HF:tomato-map,tanaman utuh,157,0.0,0.6
+test,Mendeley:3mbnb82mxd,Tomato_Early_blight_leaf,20,0.0,0.0
+test,Mendeley:3mbnb82mxd,Tomato_Healthy_leaf,19,0.0,0.0
+test,Mendeley:3mbnb82mxd,Tomato_Septoria_leaf_spot,17,0.0,0.0
+test,Mendeley:3mbnb82mxd,Tomato_leaf_late_blight,9,0.0,0.0
+test,Mendeley:3mbnb82mxd,Tomato_leaf_yellow_curl_virus,10,0.0,0.0
+test,Mendeley:3mbnb82mxd,Tomato_mold_leaf,26,0.0,0.0
+test,Mendeley:93h9p62kg4,Bacterial Spot,50,0.0,0.0
+test,Mendeley:93h9p62kg4,Cercospora leaf mold,16,0.0,0.0
+test,Mendeley:93h9p62kg4,Early Blight,21,0.0,0.0
+test,Mendeley:93h9p62kg4,Healthy,10,0.0,0.0
+test,Mendeley:93h9p62kg4,Insect Damage,33,0.0,0.0
+test,Mendeley:93h9p62kg4,Late Blight,23,0.0,0.0
+test,Mendeley:93h9p62kg4,Leaf Miner,54,0.0,0.0
+test,Mendeley:93h9p62kg4,Leaf Mold,5,0.0,0.0
+test,Mendeley:93h9p62kg4,Spider Mites,29,0.0,0.0
+test,Mendeley:93h9p62kg4,Tomato Leaf Curl Virus,47,0.0,0.0
+test,Mendeley:bpfd9cns5g,raw,104,0.0,0.0
+test,Mendeley:m4m6j2tjfj,Tomato healthy leaf,77,0.0,0.0
+test,Mendeley:m4m6j2tjfj,Tomato septoria leaf spot,112,0.0,0.0
+test,Mendeley:m4m6j2tjfj,Tomato verticulium wilt,33,0.0,0.0
+test,PlantDoc,Tomato Early blight leaf,15,0.0,6.7
+test,PlantDoc,Tomato Septoria leaf spot,31,6.5,9.7
+test,PlantDoc,Tomato leaf,12,0.0,16.7
+test,PlantDoc,Tomato leaf bacterial spot,20,5.0,25.0
+test,PlantDoc,Tomato leaf late blight,22,0.0,0.0
+test,PlantDoc,Tomato leaf mosaic virus,9,0.0,11.1
+test,PlantDoc,Tomato leaf yellow virus,12,0.0,0.0
+test,PlantDoc,Tomato mold leaf,19,0.0,5.3
+test,PlantDoc,Tomato two spotted spider mites leaf,1,0.0,0.0
+test,PlantVillage,Bacterial_spot,87,0.0,0.0
+test,PlantVillage,Early_blight,164,0.0,0.6
+test,PlantVillage,Late_blight,120,0.0,0.8
+test,PlantVillage,Leaf_Mold,140,0.0,0.0
+test,PlantVillage,Septoria_leaf_spot,90,0.0,0.0
+test,PlantVillage,Spider_mites Two-spotted_spider_mite,120,0.0,0.0
+test,PlantVillage,Target_Spot,112,0.0,0.0
+test,PlantVillage,Tomato_Yellow_Leaf_Curl_Virus,126,0.0,0.0
+test,PlantVillage,Tomato_mosaic_virus,66,0.0,0.0
+test,PlantVillage,healthy,133,0.0,0.0
+test,Roboflow:penyakit-daun-tomat-2m7bx,images,191,0.0,0.0
+test,Roboflow:tomato-disease-nlts5,images,25,0.0,0.0
+test,Roboflow:tomato-leaf-disease-rxcft,images,286,0.0,0.3
+test,Roboflow:tomato_leaf-mqpqw,images,297,0.0,0.0
+test,Tomato-Village,Early_blight,60,0.0,0.0
+test,Tomato-Village,Healthy,38,0.0,0.0
+test,Tomato-Village,Late_blight,127,0.0,0.0
+test,Tomato-Village,Leaf Miner,201,0.0,0.0
+test,Tomato-Village,Magnesium Deficiency,140,0.0,0.0
+test,Tomato-Village,Nitrogen Deficiency,59,0.0,0.0
+test,Tomato-Village,Pottassium Deficiency,13,0.0,0.0
+test,Tomato-Village,Spotted Wilt Virus,126,0.0,0.0
+uji_baru,Mendeley:rnbsw72zb5,real-world,1024,5.2,30.2

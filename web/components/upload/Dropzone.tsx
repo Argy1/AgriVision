@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { CameraIcon } from "@/components/icons";
-import { diagnose, MlServiceError } from "@/lib/ml-service/client";
+import { CropPanel } from "@/components/upload/CropPanel";
+import { diagnose, MlServiceError, type CropBox } from "@/lib/ml-service/client";
 import { createClient } from "@/lib/supabase/client";
 import type { Tables } from "@/types/database.types";
 
@@ -13,6 +14,7 @@ const ACCEPTED_TYPES = ["image/jpeg", "image/png"];
 
 type Stage =
   | { name: "idle" }
+  | { name: "cropping"; file: File; imageUrl: string }
   | { name: "uploading" }
   | { name: "diagnosing" }
   | { name: "error"; message: string; retry: () => void };
@@ -27,7 +29,12 @@ export function Dropzone({ zone }: { zone: Tables<"zones"> | null }) {
   // ke yang paling "hulu" (runUploadFlow) supaya tidak ada forward-reference
   // antar function declaration dalam komponen ini.
 
-  async function runDiagnose(uploadId: string, path: string, cropType: Tables<"zones">["crop_type"]) {
+  async function runDiagnose(
+    uploadId: string,
+    path: string,
+    cropType: Tables<"zones">["crop_type"],
+    cropBox: CropBox | null,
+  ) {
     setStage({ name: "diagnosing" });
     const supabase = createClient();
 
@@ -64,23 +71,24 @@ export function Dropzone({ zone }: { zone: Tables<"zones"> | null }) {
         imagePath: path,
         cropType,
         accessToken: session.access_token,
+        cropBox,
       });
       router.push(`/diagnosis/${result.diagnosis.id}`);
     } catch (err) {
       const message = err instanceof MlServiceError ? err.message : "Gagal menjalankan diagnosis.";
-      // 4xx = server menolak foto/permintaan ini (mis. keyakinan < 50%, tanpa daun): kirim
+      // 4xx = server menolak foto/permintaan ini (bukan daun tomat, tanpa daun, keyakinan < 30%): kirim
       // ulang foto yang sama pasti ditolak lagi, jadi "Coba lagi" kembali ke pilih foto.
       // Gagal jaringan (status 0) atau 5xx tetap mengulang diagnosis untuk upload yang sama.
       const rejected = err instanceof MlServiceError && err.status >= 400 && err.status < 500;
       setStage({
         name: "error",
         message,
-        retry: rejected ? () => setStage({ name: "idle" }) : () => runDiagnose(uploadId, path, cropType),
+        retry: rejected ? () => setStage({ name: "idle" }) : () => runDiagnose(uploadId, path, cropType, cropBox),
       });
     }
   }
 
-  async function retryInsertOnly(zone: Tables<"zones">, path: string) {
+  async function retryInsertOnly(zone: Tables<"zones">, path: string, cropBox: CropBox | null) {
     const supabase = createClient();
     const {
       data: { user },
@@ -98,14 +106,15 @@ export function Dropzone({ zone }: { zone: Tables<"zones"> | null }) {
       setStage({
         name: "error",
         message: `Gagal menyimpan data unggahan: ${error?.message ?? ""}`,
-        retry: () => retryInsertOnly(zone, path),
+        retry: () => retryInsertOnly(zone, path, cropBox),
       });
       return;
     }
-    await runDiagnose(uploadRow.id, path, zone.crop_type);
+    await runDiagnose(uploadRow.id, path, zone.crop_type, cropBox);
   }
 
-  async function runUploadFlow(file: File) {
+  /** Unggah foto ASLI; cropBox (bagian pilihan pengguna) dikirim ke ml-service, bukan dipotong di sini. */
+  async function runUploadFlow(file: File, cropBox: CropBox | null) {
     if (!zone) {
       setStage({
         name: "error",
@@ -161,7 +170,7 @@ export function Dropzone({ zone }: { zone: Tables<"zones"> | null }) {
       setStage({
         name: "error",
         message: `Gagal mengunggah foto: ${uploadError.message}`,
-        retry: () => runUploadFlow(file),
+        retry: () => runUploadFlow(file, cropBox),
       });
       return;
     }
@@ -176,12 +185,50 @@ export function Dropzone({ zone }: { zone: Tables<"zones"> | null }) {
       setStage({
         name: "error",
         message: `Gagal menyimpan data unggahan: ${insertError?.message ?? ""}`,
-        retry: () => retryInsertOnly(zone, path),
+        retry: () => retryInsertOnly(zone, path, cropBox),
       });
       return;
     }
 
-    await runDiagnose(uploadRow.id, path, zone.crop_type);
+    await runDiagnose(uploadRow.id, path, zone.crop_type, cropBox);
+  }
+
+  /** Validasi ringan lalu tampilkan langkah potong foto (CropPanel) sebelum diunggah. */
+  function startCrop(file: File) {
+    if (!ACCEPTED_TYPES.includes(file.type)) {
+      setStage({
+        name: "error",
+        message: "Format file harus JPG atau PNG.",
+        retry: () => setStage({ name: "idle" }),
+      });
+      return;
+    }
+    if (file.size > MAX_SIZE_BYTES) {
+      setStage({
+        name: "error",
+        message: "Ukuran file maksimum 10MB.",
+        retry: () => setStage({ name: "idle" }),
+      });
+      return;
+    }
+    setStage({ name: "cropping", file, imageUrl: URL.createObjectURL(file) });
+  }
+
+  if (stage.name === "cropping") {
+    const { file, imageUrl } = stage;
+    const leave = (next: () => void) => {
+      URL.revokeObjectURL(imageUrl);
+      if (inputRef.current) inputRef.current.value = "";
+      next();
+    };
+    return (
+      <CropPanel
+        imageUrl={imageUrl}
+        onConfirm={(cropBox) => leave(() => runUploadFlow(file, cropBox))}
+        onUseFull={() => leave(() => runUploadFlow(file, null))}
+        onCancel={() => leave(() => setStage({ name: "idle" }))}
+      />
+    );
   }
 
   if (stage.name === "uploading" || stage.name === "diagnosing") {
@@ -221,7 +268,7 @@ export function Dropzone({ zone }: { zone: Tables<"zones"> | null }) {
         e.preventDefault();
         setDragOver(false);
         const file = e.dataTransfer.files?.[0];
-        if (file) runUploadFlow(file);
+        if (file) startCrop(file);
       }}
       onClick={() => inputRef.current?.click()}
       className={`flex min-h-60 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-lg px-4 py-6 text-center border-2 border-dashed bg-dropzone-bg transition-colors ${
@@ -235,7 +282,7 @@ export function Dropzone({ zone }: { zone: Tables<"zones"> | null }) {
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) runUploadFlow(file);
+          if (file) startCrop(file);
         }}
       />
       <div className="flex h-14 w-14 items-center justify-center rounded-full bg-moss-tint">

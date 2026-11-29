@@ -1,0 +1,54 @@
+Kelompok,Jenis,Sumber,Latih / val / uji / uji baru,Total
+TOMAT,Tomat,HF:tomato-map,550 / 78 / 157 / 0,785
+TOMAT,Tomat,Mendeley:3mbnb82mxd,352 / 50 / 101 / 0,503
+TOMAT,Tomat,Mendeley:93h9p62kg4,1009 / 144 / 288 / 0,1441
+TOMAT,Tomat,Mendeley:bpfd9cns5g,89 / 15 / 104 / 0,208
+TOMAT,Tomat,Mendeley:m4m6j2tjfj,776 / 111 / 222 / 0,1109
+TOMAT,Tomat,Mendeley:rnbsw72zb5,0 / 0 / 0 / 1024,1024
+TOMAT,Tomat,PlantDoc,494 / 70 / 141 / 0,705
+TOMAT,Tomat,PlantVillage,4045 / 578 / 1158 / 0,5781
+TOMAT,Tomat,Roboflow:penyakit-daun-tomat-2m7bx,669 / 96 / 191 / 0,956
+TOMAT,Tomat,Roboflow:tomato-disease-nlts5,87 / 12 / 25 / 0,124
+TOMAT,Tomat,Roboflow:tomato-leaf-disease-rxcft,1001 / 143 / 286 / 0,1430
+TOMAT,Tomat,Roboflow:tomato_leaf-mqpqw,1040 / 148 / 297 / 0,1485
+TOMAT,Tomat,Tomato-Village,2673 / 382 / 764 / 0,3819
+bukan tomat,Anggur,PlantDoc,93 / 13 / 26 / 0,132
+bukan tomat,Anggur,PlantVillage,277 / 43 / 80 / 0,400
+bukan tomat,Apel,PlantDoc,188 / 27 / 54 / 0,269
+bukan tomat,Apel,PlantVillage,273 / 46 / 81 / 0,400
+bukan tomat,Benda umum,HF:imagenette2-320,675 / 96 / 193 / 0,964
+bukan tomat,Blueberry,PlantDoc,80 / 11 / 23 / 0,114
+bukan tomat,Blueberry,PlantVillage,281 / 41 / 80 / 0,402
+bukan tomat,Cabai,HF:COLD_chili,372 / 53 / 106 / 0,531
+bukan tomat,Cabai,Mendeley:m4m6j2tjfj,970 / 139 / 277 / 0,1386
+bukan tomat,Cabai,Mendeley:tm3v4zmh7c,954 / 136 / 273 / 0,1363
+bukan tomat,Cabai,Mendeley:wzc6r6w5w5,0 / 0 / 0 / 1168,1168
+bukan tomat,Cabai,Roboflow:chili-leaf-disease,296 / 42 / 84 / 0,422
+bukan tomat,Cabai,Roboflow:chili-leaves-disease-classification,1571 / 224 / 449 / 0,2244
+bukan tomat,Cabai,Roboflow:chili-plant-disease-v4,573 / 82 / 164 / 0,819
+bukan tomat,Ceri,PlantDoc,40 / 6 / 11 / 0,57
+bukan tomat,Ceri,PlantVillage,281 / 52 / 83 / 0,416
+bukan tomat,Jagung,PlantDoc,255 / 36 / 73 / 0,364
+bukan tomat,Jagung,PlantVillage,279 / 41 / 80 / 0,400
+bukan tomat,Jeruk,PlantVillage,278 / 41 / 81 / 0,400
+bukan tomat,Kedelai,PlantDoc,46 / 6 / 13 / 0,65
+bukan tomat,Kedelai,PlantVillage,278 / 43 / 86 / 0,407
+bukan tomat,Kentang,Mendeley:ptz377bwb8,1036 / 148 / 296 / 0,1480
+bukan tomat,Kentang,PlantDoc,132 / 19 / 38 / 0,189
+bukan tomat,Kentang,PlantVillage,840 / 120 / 240 / 0,1200
+bukan tomat,Labu,PlantDoc,89 / 13 / 26 / 0,128
+bukan tomat,Labu,PlantVillage,280 / 40 / 80 / 0,400
+bukan tomat,Paprika,PlantDoc,89 / 13 / 26 / 0,128
+bukan tomat,Paprika,PlantVillage,829 / 127 / 245 / 0,1201
+bukan tomat,Pepaya,Mendeley:m4m6j2tjfj,670 / 96 / 191 / 0,957
+bukan tomat,Persik,PlantDoc,78 / 11 / 22 / 0,111
+bukan tomat,Persik,PlantVillage,273 / 42 / 86 / 0,401
+bukan tomat,Raspberry,PlantDoc,82 / 12 / 24 / 0,118
+bukan tomat,Raspberry,PlantVillage,246 / 48 / 77 / 0,371
+bukan tomat,Stroberi,PlantDoc,67 / 10 / 19 / 0,96
+bukan tomat,Stroberi,PlantVillage,278 / 42 / 81 / 0,401
+bukan tomat,Tekstur,HF:dtd,379 / 54 / 108 / 0,541
+bukan tomat,Terong,HF:eggplant,680 / 97 / 194 / 0,971
+bukan tomat,Terong,Mendeley:6yg6vktrc2,1008 / 144 / 288 / 0,1440
+TOTAL TOMAT,,,12785 / 1827 / 3734 / 1024,19370
+TOTAL bukan tomat,,,15116 / 2214 / 4358 / 1168,22856

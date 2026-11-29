@@ -1,0 +1,3 @@
+Model,Ambang,Ambang ragu,Tomat diterima bersih (val),Tomat ditolak (val),Bukan ditolak (val),Cabai ditolak (val),Syarat ambang utama,Syarat ambang ragu
+A,0.17,0.01,99.1%,0.16%,79.4%,70.7%,ya,ya
+B,0.32,0.01,98.7%,0.21%,79.6%,71.6%,ya,ya

@@ -15,6 +15,7 @@ import io
 import os
 import secrets
 
+import pytest
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw
@@ -40,7 +41,16 @@ def _make_test_jpeg() -> bytes:
     return buf.getvalue()
 
 
-def test_diagnose_end_to_end():
+# crop_box (sejak penyaring v9.2): web/app mengunggah foto ASLI + bagian yang dipilih pengguna.
+@pytest.mark.parametrize("crop_box", [None, {"x": 0.1, "y": 0.1, "width": 0.8, "height": 0.8}], ids=["foto-utuh", "crop-box"])
+def test_diagnose_end_to_end(monkeypatch, crop_box):
+    # Tes ini menguji integrasi (auth, RLS, Storage, DB), bukan akurasi model. Gambar uji
+    # sintetis (lingkaran hijau) bukan daun tomat sungguhan, jadi penyaring daun tomat
+    # (GATE_THRESHOLD) dan ambang keyakinan (REJECT_CONFIDENCE) akan menolaknya (400).
+    # Keduanya dinolkan di tes ini saja; perilaku penolakan diuji di tests/test_gate.py dan
+    # tests/test_cv_quality.py.
+    monkeypatch.setenv("GATE_THRESHOLD", "0")
+    monkeypatch.setattr("app.cv.photo_quality.REJECT_CONFIDENCE", 0.0)
     admin = get_client()  # service role, dari app.supabase_client (settings dari .env)
     anon = create_client(settings.supabase_url, _ANON_KEY)
 
@@ -95,7 +105,8 @@ def test_diagnose_end_to_end():
             response = client.post(
                 "/api/diagnose",
                 headers={"Authorization": f"Bearer {access_token}"},
-                json={"upload_id": upload["id"], "image_path": image_path, "crop_type": "tomat"},
+                json={"upload_id": upload["id"], "image_path": image_path, "crop_type": "tomat",
+                      **({"crop_box": crop_box} if crop_box else {})},
             )
 
         assert response.status_code == 200, response.text

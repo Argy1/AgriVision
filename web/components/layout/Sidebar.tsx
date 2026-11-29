@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   BarChartIcon,
@@ -15,6 +15,7 @@ import {
   SlidersIcon,
   TrendLineIcon,
 } from "@/components/icons";
+import { Mascot } from "@/components/brand/Mascot";
 import type { Enums } from "@/types/database.types";
 
 const NAV_ITEMS = [
@@ -30,6 +31,63 @@ const ROLE_LABEL: Record<Enums<"user_role">, string> = {
   admin_ppl: "Admin PPL",
   petani: "Petani",
 };
+
+/** Titik berdenyut di menu yang baru diklik selama halamannya dimuat. */
+function PendingDot() {
+  const { pending } = useLinkStatus();
+  if (!pending) return null;
+  return <span aria-hidden className="nav-pending ml-auto h-2 w-2 rounded-full bg-straw" />;
+}
+
+/**
+ * Pil latar menu aktif yang meluncur ke menu baru. Satu elemen di BELAKANG tulisan menu
+ * (z-index di bawah), jadi tidak pernah menutupi teks; selama bergerak dibuat semi-transparan.
+ * Posisi diukur dari menu ber-aria-current dan diatur langsung lewat ref (tanpa setState).
+ */
+function useSlidingPill(pathname: string) {
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const pill = pillRef.current;
+    if (!nav || !pill) return;
+    let restore: number | undefined;
+
+    function place(animate: boolean) {
+      if (!nav || !pill) return;
+      const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!active) {
+        pill.style.opacity = "0";
+        return;
+      }
+      const moving = animate && pill.dataset.placed === "1";
+      pill.style.transition = moving
+        ? "transform 340ms cubic-bezier(0.3, 0.8, 0.3, 1), height 340ms ease, opacity 180ms ease"
+        : "none";
+      pill.style.transform = `translateY(${active.offsetTop}px)`;
+      pill.style.height = `${active.offsetHeight}px`;
+      pill.style.opacity = moving ? "0.45" : "1";
+      pill.dataset.placed = "1";
+      if (moving) {
+        window.clearTimeout(restore);
+        restore = window.setTimeout(() => {
+          pill.style.opacity = "1";
+        }, 300);
+      }
+    }
+
+    place(true);
+    const observer = new ResizeObserver(() => place(false));
+    observer.observe(nav);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(restore);
+    };
+  }, [pathname]);
+
+  return { navRef, pillRef };
+}
 
 function initials(fullName: string) {
   return fullName
@@ -48,6 +106,7 @@ function initials(fullName: string) {
 export function Sidebar({ fullName, role }: { fullName: string; role: Enums<"user_role"> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { navRef, pillRef } = useSlidingPill(pathname);
 
   return (
     <>
@@ -99,7 +158,13 @@ export function Sidebar({ fullName, role }: { fullName: string; role: Enums<"use
               <CloseIcon size={20} />
             </button>
           </div>
-          <nav className="flex flex-col gap-1 px-4 py-2">
+          <nav ref={navRef} className="relative isolate flex flex-col gap-1 px-4 py-2">
+            <span
+              ref={pillRef}
+              aria-hidden
+              className="nav-slide-pill pointer-events-none absolute left-4 right-4 top-0 -z-10 rounded-sm bg-moss"
+              style={{ opacity: 0 }}
+            />
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);
               return (
@@ -107,16 +172,37 @@ export function Sidebar({ fullName, role }: { fullName: string; role: Enums<"use
                   key={href}
                   href={href}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 rounded-sm px-3.5 py-3 font-sans text-[14.5px] font-medium transition-colors lg:py-2.5 ${
-                    active ? "bg-moss text-white" : "text-sidebar-muted hover:bg-white/5"
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative flex items-center gap-3 rounded-sm px-3.5 py-3 font-sans text-[14.5px] font-medium transition-colors lg:py-2.5 ${
+                    active ? "text-white" : "text-sidebar-muted hover:bg-white/5 hover:text-parchment"
                   }`}
                 >
-                  <Icon size={18} />
-                  {label}
+                  <Icon size={18} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <span className="transition-transform duration-200 group-hover:translate-x-0.5">{label}</span>
+                  <PendingDot />
                 </Link>
               );
             })}
           </nav>
+        </div>
+        <div>
+        <div className="px-4 pb-3 pt-4">
+          <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-moss-deep to-[#24301d] p-4 pr-16 ring-1 ring-white/10">
+            <p className="font-sans text-[12.5px] font-semibold text-straw">Tips Si Tomat</p>
+            <p className="mt-1 font-sans text-[12px] leading-snug text-panel-body">
+              Foto satu daun dari dekat (±15–20 cm) supaya hasilnya lebih yakin.
+            </p>
+            <Link
+              href="/upload"
+              onClick={() => setOpen(false)}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-pill bg-straw px-3 py-1.5 font-sans text-[12px] font-semibold text-ink hover:brightness-105"
+            >
+              <CameraIcon size={14} /> Diagnosis baru
+            </Link>
+            <div className="pointer-events-none absolute -bottom-2 -right-3">
+              <Mascot size={76} pose="lens" animated={false} />
+            </div>
+          </div>
         </div>
         <div className="flex items-center gap-2.5 border-t border-sidebar-divider px-6 pb-7 pt-5">
           <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-moss font-sans text-[13px] font-semibold text-white">
@@ -126,6 +212,7 @@ export function Sidebar({ fullName, role }: { fullName: string; role: Enums<"use
             <span className="truncate font-sans text-[13.5px] font-medium text-parchment">{fullName}</span>
             <span className="font-sans text-[12px] text-sage">{ROLE_LABEL[role]}</span>
           </div>
+        </div>
         </div>
       </aside>
     </>

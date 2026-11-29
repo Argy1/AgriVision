@@ -1,0 +1,7 @@
+Kandidat,Kelompok,n,Ditolak (%),Ragu (%),Lolos bersih (%),Dipilih
+mobilenetv2,tomat,1024,3.3,18.4,78.3,
+mobilenetv2,bukan,1168,1.1,3.3,95.6,
+efficientnetb0,tomat,1024,5.2,30.2,64.6,◀
+efficientnetb0,bukan,1168,20.5,33.6,46.0,◀
+ensemble,tomat,1024,1.4,32.1,66.5,
+ensemble,bukan,1168,1.9,24.7,73.4,

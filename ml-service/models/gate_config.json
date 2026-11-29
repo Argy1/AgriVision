@@ -1,0 +1,78 @@
+{
+  "model_version": "v9.3",
+  "img_size": [
+    224,
+    224
+  ],
+  "models": [
+    "tomato_gate.tflite"
+  ],
+  "combine_models": "mean",
+  "backbones": [
+    "efficientnetb0"
+  ],
+  "kandidat": "B (tahap A + 40% foto rnbsw72zb5/wzc6r6w5w5, tukar latar)",
+  "threshold": 0.32,
+  "threshold_rule": "total tomat >= 98% dan tiap sumber HF:tomato-map, Mendeley:3mbnb82mxd, Mendeley:93h9p62kg4, Mendeley:m4m6j2tjfj, Mendeley:rnbsw72zb5, PlantVillage, Roboflow:penyakit-daun-tomat-2m7bx, Roboflow:tomato-leaf-disease-rxcft, Roboflow:tomato_leaf-mqpqw, Tomato-Village >= 97% (validasi tahap B)",
+  "threshold_ragu": 0.01,
+  "threshold_ragu_rule": "total tomat >= 99.5% dan tiap sumber >= 99% (validasi tahap B)",
+  "syarat_ambang_terpenuhi": true,
+  "crop_combine": "mean",
+  "crop_combine_note": "bila pengguna memotong foto: p_tomat = rata-rata(foto utuh, potongan)",
+  "multicrop_default": false,
+  "output": "p_tomat (sigmoid, 0-1)",
+  "input": "RGB 0-255 float32, preprocessing di dalam graf",
+  "source": "notebook v9.3 (agrivision_gate_v9_3_penyaring_tomat.ipynb), tahap B, EfficientNetB0 + tukar latar, sidik jari data 396426c15ef4; dipasang 2026-11-28",
+  "fingerprint": "396426c15ef4",
+  "uji": {
+    "n": 8092,
+    "tomat_ditolak": 0.0018746652383502945,
+    "tomat_diterima_bersih": 0.9879485806106052,
+    "bukan_ditolak": 0.7753556677374943,
+    "cabai_ditolak": 0.6644493717664449,
+    "auc": 0.9977099783614003
+  },
+  "uji_baru_sisa": {
+    "n": 1096,
+    "tomat_ditolak": 0.0,
+    "tomat_diterima_bersih": 0.984375,
+    "bukan_ditolak": 0.7928082191780822,
+    "bukan_lolos_bersih": 0.030821917808219176,
+    "cabai_ditolak": 0.7928082191780822,
+    "auc": 0.9974114404965754,
+    "sumber": [
+      "Mendeley:rnbsw72zb5 (tomat, dipegang tangan di kebun)",
+      "Mendeley:wzc6r6w5w5 (cabai, sebagian besar di atas kertas putih)"
+    ],
+    "catatan": "50% foto dua sumber ini tidak dipakai melatih B, tetapi 40% lainnya dipakai (sumber/gaya foto sama), jadi angka ini BUKAN ukuran generalisasi ke sumber yang benar-benar baru.",
+    "dengan_potongan": {
+      "tomat_ditolak": 0.0,
+      "cabai_ditolak": 0.696,
+      "catatan": "rata-rata foto utuh + satu potongan acak (tabel_5_simulasi_potongan.csv)"
+    }
+  },
+  "pembanding_sumber_baru_tak_dilatih": {
+    "catatan": "dua sumber baru seluruhnya, belum pernah dilihat model mana pun di bawah ini (tabel_3b)",
+    "v9.2": {
+      "n": 2192,
+      "tomat_ditolak": 0.0517578125,
+      "tomat_diterima_bersih": 0.646484375,
+      "bukan_ditolak": 0.2046232876712329,
+      "bukan_lolos_bersih": 0.4597602739726027,
+      "cabai_ditolak": 0.2046232876712329,
+      "auc": 0.6173120786065924
+    },
+    "v9.3_tahap_A": {
+      "n": 2192,
+      "tomat_ditolak": 0.056640625,
+      "tomat_diterima_bersih": 0.7294921875,
+      "bukan_ditolak": 0.14126712328767124,
+      "bukan_lolos_bersih": 0.5950342465753424,
+      "cabai_ditolak": 0.14126712328767124,
+      "auc": 0.5617684142230308
+    }
+  },
+  "uji_foto_lokal_user": "Foto yang tidak pernah dilatih: 22 daun tomat sehat + 9 foto tomat lain 0% ditolak (sama dengan v9.2); 5 foto cabai user: v9.3 menolak 1, 3 diterima dengan peringatan, 1 lolos tanpa peringatan (p 0,59); v9.2 menolak 3, 2 dengan peringatan.",
+  "kelemahan_diketahui": "Tukar latar saat latih TIDAK membuat model lebih baik pada sumber yang benar-benar baru: tahap A (data latih sama dengan v9.2) AUC 0,56 vs v9.2 0,62 di dua sumber baru; skor daun yang sama masih berubah bila latarnya diganti. Keunggulan B (tomat dipegang tangan di kebun 0% ditolak, cabai di kertas putih 79% ditolak) datang dari ikut melatih 40% foto dua sumber itu. Dibanding v9.2, B sedikit lebih longgar pada cabai sumber lama (ditolak 66% vs 73%) dan pada 5 foto cabai user. Ambang ragu 0,01 sengaja rendah (prioritas user: daun tomat jangan ditolak).",
+  "alasan_dipasang": "Keputusan user 2026-11-28: prioritas daun tomat tidak ditolak dan kasus paling umum = daun dipegang tangan di kebun (v9.2: 5,3% ditolak, 36% diberi peringatan; B: 0% ditolak, 1,6% peringatan). Gabungan v9.2+B (rata-rata/minimum) diuji dari skor per foto dan tidak lebih baik."
+}

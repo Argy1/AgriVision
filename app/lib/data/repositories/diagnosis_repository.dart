@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/crop_box.dart';
 import '../models/diagnosis.dart';
 import '../models/diagnosis_detail.dart';
 import '../models/diagnosis_list_item.dart';
@@ -32,7 +33,8 @@ class DiagnosisRepository {
     required String uploadId,
     required String imagePath,
     required String cropType,
-  }) => _mlService.diagnose(uploadId: uploadId, imagePath: imagePath, cropType: cropType);
+    CropBox? cropBox,
+  }) => _mlService.diagnose(uploadId: uploadId, imagePath: imagePath, cropType: cropType, cropBox: cropBox);
 
   Future<DiagnosisDetail> getDiagnosisDetail(String diagnosisId) async {
     final diagnosisRow = await _client

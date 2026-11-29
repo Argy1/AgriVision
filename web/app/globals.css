@@ -48,6 +48,14 @@
   --color-leaf-panel-bg: #f0eee2;
   --color-meter-inactive: #e7e0cc;
 
+  /* Ilustrasi maskot & landing SAJA (bukan warna status; trio moss/ochre/rust tetap khusus
+     severity). Lihat components/brand/Mascot.tsx. */
+  --color-tomato: #e5533d;
+  --color-tomato-deep: #b93a27;
+  --color-straw: #e8c77e;
+  --color-leaf: #4f8a3f;
+  --color-night: #141a10;
+
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-ibm-plex-sans), Arial, Helvetica, sans-serif;
 
@@ -62,6 +70,205 @@ body {
   background: var(--color-parchment);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+/* ---------- Maskot Si Tomat & animasi halus ---------- */
+.mascot-animated .mascot-bob {
+  animation: mascot-bob 3.2s ease-in-out infinite;
+}
+.mascot-animated .mascot-shadow {
+  animation: mascot-shadow 3.2s ease-in-out infinite;
+  transform-origin: 100px 218px;
+}
+.mascot-animated .mascot-eyes {
+  animation: mascot-blink 4.6s ease-in-out infinite;
+}
+.mascot-animated .mascot-wave {
+  animation: mascot-wave 1.6s ease-in-out infinite;
+}
+.mascot-animated .mascot-lens {
+  animation: mascot-lens 3.2s ease-in-out infinite;
+}
+.mascot-animated .mascot-sprout {
+  animation: mascot-sprout 2.4s ease-in-out infinite;
+}
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes mascot-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.18; }
+  50% { transform: scaleX(0.86); opacity: 0.12; }
+}
+@keyframes mascot-blink {
+  0%, 44%, 50%, 100% { transform: scaleY(1); }
+  47% { transform: scaleY(0.1); }
+}
+@keyframes mascot-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes mascot-lens {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-5deg); }
+}
+@keyframes mascot-sprout {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg); }
+}
+
+/* Muncul perlahan dari bawah (landing, kartu) */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise-in {
+  animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Splash screen: tampil sekali per sesi (skrip di app/layout.tsx menandai data-splash="seen") */
+html[data-splash="seen"] .av-splash {
+  display: none;
+}
+.av-splash {
+  animation: splash-out 0.5s ease-in 2.6s forwards;
+}
+.av-splash-bar {
+  animation: splash-bar 2.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.av-splash-pop {
+  animation: splash-pop 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+}
+@keyframes splash-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes splash-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes splash-pop {
+  from { opacity: 0; transform: scale(0.6) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ---------- Efek tekan: tombol & tautan mengecil sedikit saat ditekan ----------
+   Memakai properti `scale` (bukan `transform`) supaya tidak bentrok dengan utilitas
+   translate/rotate. Tautan inline di dalam teks tidak terpengaruh (scale tidak berlaku
+   untuk elemen inline). */
+@layer base {
+  button,
+  a,
+  [role="button"],
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  a,
+  [role="button"] {
+    transition: scale 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  button:not(:disabled):active,
+  [role="button"]:active {
+    scale: 0.96;
+  }
+  a:active {
+    scale: 0.985;
+  }
+}
+
+/* Riak (ripple) dari titik tekan; disisipkan oleh components/ui/PressRipple.tsx */
+.av-ripple-host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.av-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.22;
+  transform: translate(-50%, -50%) scale(0);
+  animation: av-ripple 560ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes av-ripple {
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* ---------- Transisi halaman ----------
+   1) Isi halaman lama memudar & turun sedikit (React <ViewTransition exit="page-out"> di
+      app/(app)/template.tsx & app/(auth)/template.tsx; butuh browser dengan View Transitions).
+   2) Blok isi halaman baru naik satu per satu (CSS biasa, jalan di semua browser).
+   Memakai `translate` + fill `backwards` supaya setelah selesai tidak tersisa transform
+   (transform yang tertinggal merusak posisi elemen `fixed` seperti modal & dropdown). */
+::view-transition-old(.page-out) {
+  animation: page-out 160ms ease-in both;
+}
+::view-transition-new(.page-in) {
+  animation: page-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+::view-transition-group(root) {
+  animation-duration: 200ms;
+}
+@keyframes page-out {
+  to { opacity: 0; translate: 0 8px; filter: blur(2px); }
+}
+@keyframes page-in {
+  from { opacity: 0; translate: 0 10px; filter: blur(3px); }
+}
+
+.page-stagger > * {
+  animation: stagger-in 480ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.page-stagger > :nth-child(2) { animation-delay: 60ms; }
+.page-stagger > :nth-child(3) { animation-delay: 120ms; }
+.page-stagger > :nth-child(4) { animation-delay: 180ms; }
+.page-stagger > :nth-child(5) { animation-delay: 240ms; }
+.page-stagger > :nth-child(n + 6) { animation-delay: 300ms; }
+@keyframes stagger-in {
+  from { opacity: 0; translate: 0 16px; }
+}
+
+/* Indikator menu yang sedang dimuat (useLinkStatus) */
+.nav-pending {
+  animation: nav-pending 900ms ease-in-out infinite;
+}
+@keyframes nav-pending {
+  0%, 100% { opacity: 0.35; scale: 0.8; }
+  50% { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-animated *,
+  .rise-in,
+  .av-splash-pop,
+  .page-stagger > *,
+  .nav-pending {
+    animation: none !important;
+  }
+  .av-ripple-host {
+    display: none;
+  }
+  .nav-slide-pill {
+    transition: none !important;
+  }
+  button:not(:disabled):active,
+  [role="button"]:active,
+  a:active {
+    scale: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .av-splash {
+    animation: splash-out 0.3s ease-in 1.2s forwards;
+  }
+  .av-splash-bar {
+    animation-duration: 1.2s;
+  }
 }
 
 /* Reset dasar yang dipakai konsisten di semua mockup */

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/color_tokens.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../data/models/disease_reference.dart';
 import '../../../shared/widgets/icons.dart';
 
@@ -44,9 +45,7 @@ class DiseaseGuideTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  entry.dosage != null
-                      ? '${entry.recommendationText} — dosis ${entry.dosage}'
-                      : entry.recommendationText,
+                  Formatters.withDosage(entry.recommendationText, entry.dosage),
                   style: const TextStyle(fontSize: 12, color: AppColors.rustDarkText, height: 1.4),
                 ),
                 if (entry.applicationSchedule != null) ...[
